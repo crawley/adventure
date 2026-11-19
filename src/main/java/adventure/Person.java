@@ -154,8 +154,10 @@ public class Person extends Actor {
             System.out.println("You are " + here.getType().getPreposition() 
                     + " " + here.getName());
             for (Entity actor: here.actors()) {
-                if (actor != this) {
-                    System.out.println("You see " + actor.getDescription());
+                if (actor != this && !actor.isHidden()) {
+                    System.out.println(
+                            "You see " + actor.getDescription() 
+                            + " (" + actor.getAbbrev() + ")");
                 }
             }
         }

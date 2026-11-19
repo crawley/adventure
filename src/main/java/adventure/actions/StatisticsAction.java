@@ -5,7 +5,6 @@ import java.util.Set;
 
 import adventure.Actor;
 import adventure.BooleanProperty;
-import adventure.Entity;
 import adventure.FloatProperty;
 import adventure.IntegerProperty;
 import adventure.Person;
