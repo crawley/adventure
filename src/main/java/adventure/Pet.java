@@ -6,9 +6,10 @@ public class Pet extends Actor {
     
 	public Pet(Kind kind, String label, String name, String abbrev,
 	        String description, long flags, Location location, Template base,
-	        List<Trigger> triggers, PropertySet properties) {
+	        List<Trigger> triggers, PropertySet properties,
+            int maxHitpoints) {
 		super(kind, label, name, abbrev, description, flags, location, 
-		        base, triggers, properties);
+		        base, triggers, properties, maxHitpoints);
 	}
     
     protected boolean eat(Item food) {

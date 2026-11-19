@@ -27,7 +27,7 @@ public class Standalone implements Runnable {
 		}
 		player = new Person(Actor.Kind.PLAYER, "player", "player", 
 		        "player", "the player (you)", 0L, arena.getStart(), 
-		        Template.lookup("player"), null, null);
+		        Template.lookup("player"), null, null, 20);
 		arena.setPlayer(player);
 	}
 

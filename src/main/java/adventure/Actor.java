@@ -12,13 +12,18 @@ public abstract class Actor extends Entity {
     
     private final Kind kind;    
     private Location location;
+    private int hitpoints;
+    private int maxHitpoints;
     
 	public Actor(Kind kind, String label, String name, String abbrev,
 	        String description, long flags, Location location, Template base,
-	        List<Trigger> triggers, PropertySet properties) {
+	        List<Trigger> triggers, PropertySet properties,
+	        int maxHitpoints) {
 		super(label, name, abbrev, description, flags, base, triggers, properties);
 		this.location = location;
 		this.kind = kind;
+		this.hitpoints = maxHitpoints;
+        this.maxHitpoints = maxHitpoints;
 	}
 
 	public Kind getKind() {
@@ -33,7 +38,23 @@ public abstract class Actor extends Entity {
 		this.location = location;
 	}
 	
-	public boolean hasWorkingLight() {
+	public int getHitpoints() {
+        return hitpoints;
+    }
+
+    public void setHitpoints(int hitpoints) {
+        this.hitpoints = hitpoints;
+    }
+
+    public int getMaxHitpoints() {
+        return maxHitpoints;
+    }
+
+    public void setMaxHitpoints(int maxHitpoints) {
+        this.maxHitpoints = maxHitpoints;
+    }
+
+    public boolean hasWorkingLight() {
 	    StringProperty prop = (StringProperty) properties.lookup("light");
 	    if (prop == null)
 	        return false;

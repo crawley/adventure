@@ -95,17 +95,20 @@ public class Arena {
 	
 	public Entity makeActor(String label, String kind, String location, 
 	        String name, String abbrev, String description, Template base,
-	        List<Trigger> triggers, PropertySet props) {
+	        List<Trigger> triggers, PropertySet props, int maxHitpoints) {
 	    Location loc = parseLocation(location);
 	    Actor.Kind actorKind = Actor.Kind.valueOf(kind);
 	    Actor actor = switch (actorKind) {
 	    case PLAYER, NPC -> new Person(
 	            actorKind, label, name, abbrev, description, 0L, loc, 
-	            base, triggers, props);
+	            base, triggers, props, maxHitpoints);
 	    case PET -> new Pet(
 	            actorKind, label, name, abbrev, description, 0L, loc, 
-	            base, triggers, props);
-	    default -> null;
+	            base, triggers, props, maxHitpoints);
+	    case MONSTER -> new Monster(
+                actorKind, label, name, abbrev, description, 0L, loc, 
+                base, triggers, props, maxHitpoints);
+	    default -> throw new UnsupportedOperationException("creating a " + actorKind);
 	    };
 	    allActors.put(label, actor);
 	    return actor;
@@ -248,7 +251,8 @@ public class Arena {
 	                getString(creatureData, "description"),
                     base,
 	                triggers,
-	                props);
+	                props,
+	                getInteger(creatureData, "maxHP"));
 	    }
 	    
 	    List<Object> associationData = (List<Object>) loaded.get("associations");

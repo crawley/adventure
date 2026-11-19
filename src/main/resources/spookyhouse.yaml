@@ -504,11 +504,6 @@ exits:
 actor_templates:
   - label: creature
     properties:
-      - name: health
-        type: int
-        initial: 100
-        min: 0
-        max: 100
       - name: hunger
         type: int
         initial: 50
@@ -564,6 +559,7 @@ creatures:
     name: Jasper
     abbrev: cat
     description: a black cat
+    maxHP: 10
     location: kitchen
     triggers:
       - events: TICK
@@ -589,6 +585,24 @@ creatures:
           - verb: MESSAGE
             message: The cat sniffs the food and backs away.
             
+  - label: dustbunny
+    base: creature
+    kind: MONSTER
+    name: a dust bunny
+    abbrev: dustbunny
+    description: a ball of dust and lint ... with two beady eyes
+    maxHP: 1
+    location: sitting
+
+  - label: rat
+    base: creature
+    kind: MONSTER
+    name: a rat
+    abbrev: rat
+    description: a black rat (rattus rattus)
+    maxHP: 2
+    location: pantry
+
 item_templates:
   - label: food
     properties:

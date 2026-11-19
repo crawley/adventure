@@ -18,7 +18,7 @@ public class StatisticsAction implements Action {
 	@Override
 	public int perform(Person actor, String[] args) {
 	    // TODO - Use ActionBase parse and resolve
-	    Entity target;
+	    Actor target;
 	    if (args.length == 0) {
 	        target = actor;
 	    } else if (args.length == 1) {
@@ -42,6 +42,7 @@ public class StatisticsAction implements Action {
 	        return 0;
 	    }
 	    
+	    System.out.println("HP: " + target.getHitpoints() + ", MaxHP: " + target.getMaxHitpoints());
 	    PropertySet props = target.getProperties();
 	    Set<String> keys = props.keys();
 	    if (keys.isEmpty()) {
