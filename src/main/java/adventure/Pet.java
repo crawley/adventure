@@ -13,7 +13,7 @@ public class Pet extends Actor {
 	}
     
     protected boolean eat(Item food) {
-        if (!(Arena.getInstance().getAssociations().isRelated("LIKES", this, food))) {
+        if (!(Arena.getArena().getAssociations().isRelated("LIKES", this, food))) {
             return false;
         }
         return super.eat(food);

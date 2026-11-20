@@ -593,6 +593,12 @@ creatures:
     description: a ball of dust and lint ... with two beady eyes
     maxHP: 1
     location: sitting
+    triggers:
+      - events: DIED
+        actions:
+          - verb: MESSAGE
+            arg: the dust ball disperses
+          - verb: DESTROY
 
   - label: rat
     base: creature
@@ -602,6 +608,11 @@ creatures:
     description: a black rat (rattus rattus)
     maxHP: 2
     location: pantry
+    triggers:
+      - events: DIED
+        actions:
+          - verb: SET_NAME
+            arg: a dead rat
 
 item_templates:
   - label: food

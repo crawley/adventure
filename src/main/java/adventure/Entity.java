@@ -287,10 +287,10 @@ public abstract class Entity {
         case TEST_MAX:
             return getNumberProperty(action.getArg()).testMax();
         case TEST_RELATED:
-            return Arena.getInstance().getAssociations()
+            return Arena.getArena().getAssociations()
                     .isRelated(action.getArg(), this, other);
         case TEST_UNRELATED:
-            return !(Arena.getInstance().getAssociations()
+            return !(Arena.getArena().getAssociations()
                     .isRelated(action.getArg(), this, other));
         case SET_DESCRIPTION:
             this.description = action.getArg();

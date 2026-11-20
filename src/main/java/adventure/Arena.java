@@ -31,7 +31,7 @@ public class Arena {
 	private static Arena theArena;
 	private static final Random random = new Random();
 	
-	public static Arena getInstance() {
+	public static Arena getArena() {
 	    return theArena;
 	}
 	

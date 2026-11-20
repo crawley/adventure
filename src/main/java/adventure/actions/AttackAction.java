@@ -23,8 +23,6 @@ public class AttackAction extends ActionBase {
             creature = checkUnique(actor, creatures, words[0]);
             res = actor.attack(creature);
             if (res.isSuccess()) {
-                System.out.println("You " + getParticiple() + " " 
-                        + Grammar.definiteName(creature));
                 creature.trigger(Event.ATTACKED);
             }
         } catch (ActionException ex) {

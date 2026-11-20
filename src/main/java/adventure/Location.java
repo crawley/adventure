@@ -146,7 +146,7 @@ public class Location extends Entity {
     }
     
     public List<Actor> actors() {
-        return Arena.getInstance().getAllActors().stream()
+        return Arena.getArena().getAllActors().stream()
                 .filter((a) -> a.getLocation() == this)
                 .toList();
     }

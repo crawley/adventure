@@ -34,7 +34,7 @@ public class Standalone implements Runnable {
 	@Override
 	public void run() {
 	    input = new Scanner(System.in);
-	    List<Actor> allActors = Arena.getInstance().getAllActors();
+	    List<Actor> allActors = Arena.getArena().getAllActors();
 	    player.showLocationAndActors();
 		try {
 			while (true) {
@@ -48,8 +48,10 @@ public class Standalone implements Runnable {
 					}
 				}
 			}
-		} catch (QuitException | NoSuchElementException e) {
-			System.out.println("Bye");
+		} catch (QuitException e) {
+		    System.out.println(e.getMessage());
+		} catch (NoSuchElementException e) {
+			System.out.println("EOF");
 		}
 	}
 

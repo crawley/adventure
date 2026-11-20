@@ -130,10 +130,23 @@ public class Person extends Actor {
                     "it is already dead");
         } else {
             if (Arena.getRandom().nextBoolean()) {
-                System.out.println("hit");
+                if (this.isYou()) {
+                    System.out.println("You hit " + Grammar.definiteName(creature));
+                } else {
+                    System.out.println(
+                            Grammar.capitalize(Grammar.definiteName(creature))
+                            + " hits " 
+                            + (creature.isYou() ? " you " : 
+                                Grammar.definiteName(creature)));
+                }
                 creature.setHitpoints(creature.getHitpoints() - 1);
                 if (creature.isDead()) {
-                    System.out.println("it died");
+                    if (creature.isYou()) {
+                        throw new QuitException(
+                                "You were killed by "
+                                        + "" + Grammar.definiteName(creature));
+                    }
+                    System.out.println("It died");
                     creature.trigger(Event.DIED);
                 }
             } else {

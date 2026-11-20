@@ -90,7 +90,7 @@ public abstract class Actor extends Entity {
             return true;
         }
         if (hunger.floatValue() == 0) {
-            if (this == Arena.getInstance().getPlayer()) {
+            if (this == Arena.getArena().getPlayer()) {
                 System.out.println("You are not hungry");
             } else {
                 System.out.println("It is not hungry");
@@ -98,12 +98,12 @@ public abstract class Actor extends Entity {
             return false;
         }
         if (calories.intValue() == 0) {
-            if (this == Arena.getInstance().getPlayer()) {
+            if (this == Arena.getArena().getPlayer()) {
                 System.out.println("That was not satisfying");
             }
         } else {
             hunger.decrement(calories.floatValue()); 
-            if (this == Arena.getInstance().getPlayer()) {
+            if (this == Arena.getArena().getPlayer()) {
                 System.out.println("You are satiated");
             } else {
                 String name = Grammar.definiteName(this);
@@ -116,19 +116,19 @@ public abstract class Actor extends Entity {
     
     @Override
     protected boolean doTrigger(Triggered action, Entity other) {
-        Actor player = Arena.getInstance().getPlayer();
         switch (action.getVerb()) {
         case THINK:
-            if (this == player && action.trigger()) {
+            if (this.isYou() && action.trigger()) {
                 // Can't read the thoughts of another actor ...
                 System.out.println("You think: " + action.getMessage());
             }
             break;
         case SAY:
-            if (this == player && action.trigger()) {
+            if (this.isYou() && action.trigger()) {
                 // Talking to yourself ...
                 System.out.println("You say: " + action.getMessage());
-            } else if (player.getLocation() == location && action.trigger()) {
+            } else if (Arena.getArena().getPlayer().getLocation() == location 
+                    && action.trigger()) {
                 // Can only hear things said in the location you are in.
                 // TODO ... what about hearing voices in *nearby* locations?
                 String name = Grammar.definiteName(this);
@@ -145,5 +145,9 @@ public abstract class Actor extends Entity {
 
     public boolean isDead() {
         return hitpoints <= 0;
+    }
+    
+    public boolean isYou() {
+        return this == Arena.getArena().getPlayer();
     }
 }

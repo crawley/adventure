@@ -157,7 +157,7 @@ public class Item extends Entity {
     }
     
     public ActionResult openItemWith(Item opener) {
-        Arena arena = Arena.getInstance();
+        Arena arena = Arena.getArena();
         if (!this.isOpenable()) {
             return new ActionResult(Outcome.NOT_APPLICABLE);
         } else if (this.isOpen()) {
@@ -193,7 +193,7 @@ public class Item extends Entity {
     }
 
     public ActionResult lockItem(Entity key) {
-        Arena arena = Arena.getInstance();
+        Arena arena = Arena.getArena();
         if (!this.isLockable()) {
             return new ActionResult(Outcome.NOT_APPLICABLE);
         } else if (this.isLocked()) {
@@ -210,7 +210,7 @@ public class Item extends Entity {
     }
 
     public ActionResult unlockItem(Entity key) {
-        Arena arena = Arena.getInstance();
+        Arena arena = Arena.getArena();
         if (!this.isLockable()) {
             return new ActionResult(Outcome.NOT_APPLICABLE);
         } else if (!this.isLocked()) {
@@ -282,7 +282,7 @@ public class Item extends Entity {
             }
             break;
         case DROP:
-            for (Actor actor: Arena.getInstance().getAllActors()) {
+            for (Actor actor: Arena.getArena().getAllActors()) {
                 if (actor instanceof Person) {
                     Person human = (Person) actor;
                     if (human.getItemsInHand().contains(item)) {

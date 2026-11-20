@@ -7,7 +7,7 @@ public class QuitAction implements Action {
 
 	@Override
 	public int perform(Person actor, String[] args) {
-		throw new QuitException();
+		throw new QuitException("You quit");
 	}
 
 	@Override
