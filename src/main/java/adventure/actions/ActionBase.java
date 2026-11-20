@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.BiPredicate;
 
 import adventure.Actor;
 import adventure.Container;
@@ -44,6 +45,8 @@ public abstract class ActionBase implements Action {
             switch (this) {
             case ACTORS_HERE:
                 return actor.getLocation().actors();
+            case ACTORS_ANYWHERE:
+                return Actor.allActors();
             default:
                 return Collections.emptyList();
             }
@@ -181,7 +184,8 @@ public abstract class ActionBase implements Action {
         List<List<Item>> lists = Arrays.stream(contexts)
                 .map((c) -> c.items(actor))
                 .toList();
-        return doResolve(word, lists);
+        return doResolve(word, lists,
+                (i, w) -> i.getAbbrev().equals(w) && !i.isHidden());
     }
 
     public static List<Item> resolveItemsInContainers(
@@ -190,29 +194,26 @@ public abstract class ActionBase implements Action {
                 .filter((e) -> e instanceof Container)
                 .map((e) -> ((Container) e).getContents())
                 .toList();
-        return doResolve(word, lists);
+        return doResolve(word, lists, 
+                (i, w) -> i.getAbbrev().equals(w) && !i.isHidden());
     }
-    
+
     public static List<Actor> resolveActor(
             Person actor, String word, Context ...contexts ) {
-        // TODO ... shouldn't ignore contexts.
-        // TODO ... should use doResolve to handle #n designators
-        return actor.getLocation().actors().stream()
-                .filter((a) -> (a.getAbbrev().equals(word)
-                        || a.getName().equals(word)))
+        List<List<Actor>> lists = Arrays.stream(contexts)
+                .map((c) -> c.actors(actor))
                 .toList();
+        return doResolve(word, lists, 
+                (a, w) -> (a.getAbbrev().equals(w)
+                        || a.getName().equals(w)));
     }
 
     private static <T extends Entity> List<T> doResolve(
-            String word, List<List<T>> lists) {
-//        for (List<T> l: lists) {
-//            System.out.println(l);
-//        }
+            String word, List<List<T>> lists, BiPredicate<T, String> predicate) {
         String[] parts = word.split("#", 2);
         List<T> filtered = lists.stream()
                 .flatMap((l) -> l.stream())
-                .filter((i) -> i.getAbbrev().equals(parts[0]))
-                .filter((i) -> !i.isHidden())
+                .filter((e) -> predicate.test(e, parts[0]))
                 .toList();
         if (parts.length == 2) {
             List<T> res = new ArrayList<>();
@@ -229,5 +230,4 @@ public abstract class ActionBase implements Action {
             return filtered;
         }
     }
-
 }

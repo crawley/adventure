@@ -53,6 +53,13 @@ public abstract class Actor extends Entity {
     public void setMaxHitpoints(int maxHitpoints) {
         this.maxHitpoints = maxHitpoints;
     }
+    
+    public static List<Actor> allActors() {
+        return allEntities.values().stream()
+                .filter((e) -> (e instanceof Actor))
+                .map((a) -> (Actor) a)
+                .toList();
+    }
 
     public boolean hasWorkingLight() {
 	    StringProperty prop = (StringProperty) properties.lookup("light");
