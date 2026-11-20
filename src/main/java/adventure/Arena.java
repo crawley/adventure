@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Random;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -28,6 +29,7 @@ public class Arena {
 	private Actor player;
 	
 	private static Arena theArena;
+	private static final Random random = new Random();
 	
 	public static Arena getInstance() {
 	    return theArena;
@@ -539,4 +541,13 @@ public class Arena {
     public Actor getPlayer() {
         return this.player;
     }
+
+    public static Random getRandom() {
+        return random;
+    }
+
+    public static void setSeed(long seed) {
+        random.setSeed(seed);
+    }
+
 }

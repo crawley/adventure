@@ -9,7 +9,7 @@ public class Trigger {
         MOVED, SEARCHED, OPENED, CLOSED, DROPPED, 
         WORN, UNWORN, TAKEN, LOCKED, UNLOCKED, 
         ADDED, REMOVED, CONSUMED, 
-        PETTED, ATE, REFUSED, SWITCHED, CLEARED
+        PETTED, ATE, REFUSED, SWITCHED, CLEARED, ATTACKED, DIED
     }
     
     private final List<Event> events;

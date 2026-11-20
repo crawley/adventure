@@ -121,6 +121,27 @@ public class Person extends Actor {
                     "is not edible");
         }
     }
+    
+    public ActionResult attack(Actor creature) {
+        if (creature.getKind() == Kind.PET) {
+            return new ActionResult(Outcome.NOT_POSSIBLE, "it is a pet");
+        } else if (creature.isDead()) {
+            return new ActionResult(Outcome.NOT_POSSIBLE, 
+                    "it is already dead");
+        } else {
+            if (Arena.getRandom().nextBoolean()) {
+                System.out.println("hit");
+                creature.setHitpoints(creature.getHitpoints() - 1);
+                if (creature.isDead()) {
+                    System.out.println("it died");
+                    creature.trigger(Event.DIED);
+                }
+            } else {
+                System.out.println("miss");
+            }
+            return new ActionResult(Outcome.SUCCESS, 1);
+        }
+    }
 
     public ActionResult takeItemFromContainer(Item item, Container container) {
         if (this.handsFull()) {

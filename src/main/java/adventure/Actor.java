@@ -142,4 +142,8 @@ public abstract class Actor extends Entity {
         }
         return true;
     }
+
+    public boolean isDead() {
+        return hitpoints <= 0;
+    }
 }
