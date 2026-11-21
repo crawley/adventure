@@ -11,4 +11,6 @@ public class Monster extends Actor {
 		super(kind, label, name, abbrev, description, flags, location, 
 		        base, triggers, properties, maxHitpoints);
 	}
+	
+	
 }

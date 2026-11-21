@@ -122,40 +122,6 @@ public class Person extends Actor {
         }
     }
     
-    public ActionResult attack(Actor creature) {
-        if (creature.getKind() == Kind.PET) {
-            return new ActionResult(Outcome.NOT_POSSIBLE, "it is a pet");
-        } else if (creature.isDead()) {
-            return new ActionResult(Outcome.NOT_POSSIBLE, 
-                    "it is already dead");
-        } else {
-            if (Arena.getRandom().nextBoolean()) {
-                if (this.isYou()) {
-                    System.out.println("You hit " + Grammar.definiteName(creature));
-                } else {
-                    System.out.println(
-                            Grammar.capitalize(Grammar.definiteName(creature))
-                            + " hits " 
-                            + (creature.isYou() ? " you " : 
-                                Grammar.definiteName(creature)));
-                }
-                creature.setHitpoints(creature.getHitpoints() - 1);
-                if (creature.isDead()) {
-                    if (creature.isYou()) {
-                        throw new QuitException(
-                                "You were killed by "
-                                        + "" + Grammar.definiteName(creature));
-                    }
-                    System.out.println("It died");
-                    creature.trigger(Event.DIED);
-                }
-            } else {
-                System.out.println("miss");
-            }
-            return new ActionResult(Outcome.SUCCESS, 1);
-        }
-    }
-
     public ActionResult takeItemFromContainer(Item item, Container container) {
         if (this.handsFull()) {
             return new ActionResult(Outcome.NOT_POSSIBLE,

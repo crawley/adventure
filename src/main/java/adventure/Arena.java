@@ -26,7 +26,7 @@ public class Arena {
     private Map<String, Actor> allActors;
     private Associations associations;
 	private String startLabel;
-	private Actor player;
+	private Player player;
 	
 	private static Arena theArena;
 	private static final Random random = new Random();
@@ -534,11 +534,11 @@ public class Arena {
         return flags;
     }
 
-    public void setPlayer(Actor player) {
+    public void setPlayer(Player player) {
         this.player = player;
     }
     
-    public Actor getPlayer() {
+    public Player getPlayer() {
         return this.player;
     }
 

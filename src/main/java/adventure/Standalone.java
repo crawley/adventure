@@ -14,7 +14,7 @@ import adventure.actions.Actions;
 public class Standalone implements Runnable {
 	
 	private Scanner input;
-	private Person player;
+	private Player player;
 	private Arena arena;
 
 	public Standalone(String fileName) {
@@ -25,9 +25,7 @@ public class Standalone implements Runnable {
 			throw new ArenaException("Can't find or read arena file '" +
 					fileName + "'", ex);
 		}
-		player = new Person(Actor.Kind.PLAYER, "player", "player", 
-		        "player", "the player (you)", 0L, arena.getStart(), 
-		        Template.lookup("player"), null, null, 20);
+		player = new Player(arena.getStart());
 		arena.setPlayer(player);
 	}
 
@@ -43,6 +41,7 @@ public class Standalone implements Runnable {
 					int ticks = command.perform(player);
 					for (int i = 0; i < ticks; i++) {
 					    for (Actor actor: allActors) {
+					        actor.onTick();
 					        actor.trigger(Trigger.Event.TICK);
 					    }
 					}
