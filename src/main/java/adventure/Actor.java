@@ -15,28 +15,19 @@ public abstract class Actor extends Entity {
     
     private final Kind kind;    
     private Location location;
-    private int hitpoints;
-    private int maxHitpoints;
     private boolean aggressive;
     private boolean fearful;
-    
-    private final int armorClass;
-    private final int attackBonus;
-    private final Dice damage;
+    private final Stats stats;
     
     
 	public Actor(Kind kind, String label, String name, String abbrev,
 	        String description, long flags, Location location, Template base,
 	        List<Trigger> triggers, PropertySet properties,
-	        int maxHitpoints, int armorClass, int attackBonus, Dice damage) {
+	        Stats stats) {
 		super(label, name, abbrev, description, flags, base, triggers, properties);
 		this.location = location;
 		this.kind = kind;
-		this.hitpoints = maxHitpoints;
-        this.maxHitpoints = maxHitpoints;
-        this.armorClass = armorClass;
-        this.attackBonus = attackBonus;
-        this.damage = damage;
+		this.stats = stats;
 	}
 
 	public Kind getKind() {
@@ -52,31 +43,27 @@ public abstract class Actor extends Entity {
 	}
 	
 	public int getHitpoints() {
-        return hitpoints;
+        return stats.getHitPoints();
     }
 
     public void setHitpoints(int hitpoints) {
-        this.hitpoints = hitpoints;
+        stats.setHitPoints(hitpoints);;
     }
 
     public int getMaxHitpoints() {
-        return maxHitpoints;
-    }
-
-    public void setMaxHitpoints(int maxHitpoints) {
-        this.maxHitpoints = maxHitpoints;
+        return stats.getStatsBlock().getHitPoints();
     }
     
     public int getArmorClass() {
-        return armorClass;
+        return stats.getArmorClass();
     }
 
     public int getAttackBonus() {
-        return attackBonus;
+        return stats.getAttackBonus();
     }
 
     public Dice getDamage() {
-        return damage;
+        return stats.getDamage();
     }
 
     public boolean isAggressive() {
@@ -196,7 +183,7 @@ public abstract class Actor extends Entity {
     }
 
     public boolean isDead() {
-        return hitpoints <= 0;
+        return getHitpoints() <= 0;
     }
     
     public boolean isYou() {

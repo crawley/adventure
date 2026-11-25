@@ -24,6 +24,7 @@ public class Arena {
 	
     private Map<String, Location> allLocations;
     private Map<String, Actor> allActors;
+    private Map<String, Species> allSpecies;
     private Associations associations;
 	private String startLabel;
 	private Player player;
@@ -35,9 +36,14 @@ public class Arena {
 	    return theArena;
 	}
 	
+	public Species lookupSpecies(String name) {
+	    return allSpecies.get(name);
+	}
+	
 	public Arena (String startLabel) {
 		this.allLocations = new HashMap<>();
-		this.allActors = new HashMap<>();
+        this.allActors = new HashMap<>();
+        this.allSpecies = new HashMap<>();
 		this.associations = new Associations();
 		this.startLabel = startLabel;
 		theArena = this;
@@ -97,20 +103,20 @@ public class Arena {
 	
 	public Entity makeActor(String label, String kind, String location, 
 	        String name, String abbrev, String description, Template base,
-	        List<Trigger> triggers, PropertySet props, 
-	        int maxHitpoints, int armorClass, int attackBonus, Dice damage) {
+	        List<Trigger> triggers, PropertySet props, Species species) { 
 	    Location loc = parseLocation(location);
 	    Actor.Kind actorKind = Actor.Kind.valueOf(kind);
+	    Stats stats = species.getStatsBlock().toStats(); 
 	    Actor actor = switch (actorKind) {
 	    case PLAYER, NPC -> new Person(
 	            actorKind, label, name, abbrev, description, 0L, loc, 
-	            base, triggers, props, maxHitpoints, armorClass, attackBonus, damage);
+	            base, triggers, props, stats);
 	    case PET -> new Pet(
 	            actorKind, label, name, abbrev, description, 0L, loc, 
-	            base, triggers, props, maxHitpoints, armorClass, attackBonus, damage);
+	            base, triggers, props, stats);
 	    case MONSTER -> new Monster(
                 actorKind, label, name, abbrev, description, 0L, loc, 
-                base, triggers, props, maxHitpoints, armorClass, attackBonus, damage);
+                base, triggers, props, stats);
 	    default -> throw new UnsupportedOperationException("creating a " + actorKind);
 	    };
 	    allActors.put(label, actor);
@@ -239,12 +245,32 @@ public class Arena {
 				
 	    arena.parseItems(loaded);
 	    
+	    List<Object> genera = (List<Object>) loaded.get("genera");
+	    for (Object data: genera) {
+	        Map<String, Object> speciesData = (Map<String, Object>) data;
+	        String name = getString(speciesData, "species");
+	        StatsBlock statsBlock = new StatsBlock(
+	                getInteger(speciesData, "str"),
+	                getInteger(speciesData, "dex"),
+	                getInteger(speciesData, "cha"),
+	                getInteger(speciesData, "wis"),
+	                getInteger(speciesData, "int"),
+	                getInteger(speciesData, "con"),
+	                Dice.valueOf(getString(speciesData, "damage")),
+	                getInteger(speciesData, "attack"),
+	                getInteger(speciesData, "ac"),
+	                getInteger(speciesData, "hp"));
+            Species species = new Species(name, statsBlock);
+            arena.allSpecies.put(name, species);
+	    }
+	    
 	    List<Object> creatures = (List<Object>) loaded.get("creatures");
 	    for (Object data: creatures) {
 	        Map<String, Object> creatureData = (Map<String, Object>) data;
 	        List<Trigger> triggers = parseTriggers(creatureData);
 	        PropertySet props = parseProperties(creatureData);
 	        Template base = parseBaseReference(creatureData);
+            Species species = arena.allSpecies.get(getString(creatureData, "species"));
 	        arena.makeActor(
 	                getString(creatureData, "label"), 
 	                getString(creatureData, "kind"), 
@@ -255,10 +281,7 @@ public class Arena {
                     base,
 	                triggers,
 	                props,
-	                getInteger(creatureData, "maxHP"),
-	                getInteger(creatureData, "AC"),
-	                getInteger(creatureData, "attack"),
-                    Dice.valueOf(getString(creatureData, "damage")));
+	                species);
 	    }
 	    
 	    List<Object> associationData = (List<Object>) loaded.get("associations");
