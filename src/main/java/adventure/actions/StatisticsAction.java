@@ -41,22 +41,26 @@ public class StatisticsAction implements Action {
 	        return 0;
 	    }
 	    
-	    System.out.println("HP: " + target.getHitpoints() + ", MaxHP: " + target.getMaxHitpoints());
+	    System.out.print("HP:  " + target.getHitpoints());
+	    System.out.println(", MaxHP: " + target.getMaxHitpoints());
+	    System.out.print("STR: " + target.getStats().getStrength());
+	    System.out.println(", DEX:   " + target.getStats().getDexterity());
+	    System.out.print("CON: " + target.getStats().getConstitution());
+	    System.out.println(", INT:   " + target.getStats().getIntelligence());
+	    System.out.print("WIS: " + target.getStats().getWisdom());
+	    System.out.println(", CHA:   " + target.getStats().getCharisma());
+	    System.out.print("AC:  " + target.getArmorClass());
+	    System.out.println(", Attack: " + target.getAttackBonus());
+	    System.out.println("Damage: " + target.getDamage());
+	    
 	    PropertySet props = target.getProperties();
 	    Set<String> keys = props.keys();
-	    if (keys.isEmpty()) {
+	    if (!keys.isEmpty()) {
 	        if (target == actor) {
-	            System.out.println("You have no statistics.");
+	            System.out.println("Your properties:");
 	        } else {
 	            System.out.println("The " + target.getAbbrev() 
-	            + " has no statistics.");
-	        }
-	    } else {
-	        if (target == actor) {
-	            System.out.println("Your statistics:");
-	        } else {
-	            System.out.println("The " + target.getAbbrev() 
-	            + "'s statistics:");
+	            + "'s properties:");
 	        }
 
 	        for (String name: keys) {

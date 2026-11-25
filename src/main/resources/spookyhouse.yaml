@@ -518,36 +518,6 @@ actor_templates:
   - label: player
     base: creature
     properties:
-      - name: strength
-        type: int
-        initial: 12
-        min: 6
-        max: 18
-      - name: dexterity
-        type: int
-        initial: 12
-        min: 6
-        max: 18
-      - name: intelligence
-        type: int
-        initial: 12
-        min: 6
-        max: 18
-      - name: wisdom
-        type: int
-        initial: 12
-        min: 6
-        max: 18
-      - name: constitution
-        type: int
-        initial: 12
-        min: 6
-        max: 18
-      - name: charisma
-        type: int
-        initial: 12
-        min: 6
-        max: 18
       - name: light
         type: string
         initial: ""

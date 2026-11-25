@@ -42,6 +42,10 @@ public abstract class Actor extends Entity {
 		this.location = location;
 	}
 	
+	public Stats getStats() {
+	    return stats;
+	}
+	
 	public int getHitpoints() {
         return stats.getHitPoints();
     }
