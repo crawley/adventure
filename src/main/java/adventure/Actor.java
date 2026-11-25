@@ -20,15 +20,23 @@ public abstract class Actor extends Entity {
     private boolean aggressive;
     private boolean fearful;
     
+    private final int armorClass;
+    private final int attackBonus;
+    private final Dice damage;
+    
+    
 	public Actor(Kind kind, String label, String name, String abbrev,
 	        String description, long flags, Location location, Template base,
 	        List<Trigger> triggers, PropertySet properties,
-	        int maxHitpoints) {
+	        int maxHitpoints, int armorClass, int attackBonus, Dice damage) {
 		super(label, name, abbrev, description, flags, base, triggers, properties);
 		this.location = location;
 		this.kind = kind;
 		this.hitpoints = maxHitpoints;
         this.maxHitpoints = maxHitpoints;
+        this.armorClass = armorClass;
+        this.attackBonus = attackBonus;
+        this.damage = damage;
 	}
 
 	public Kind getKind() {
@@ -59,6 +67,18 @@ public abstract class Actor extends Entity {
         this.maxHitpoints = maxHitpoints;
     }
     
+    public int getArmorClass() {
+        return armorClass;
+    }
+
+    public int getAttackBonus() {
+        return attackBonus;
+    }
+
+    public Dice getDamage() {
+        return damage;
+    }
+
     public boolean isAggressive() {
         return aggressive;
     }

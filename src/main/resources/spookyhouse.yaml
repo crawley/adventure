@@ -559,7 +559,10 @@ creatures:
     name: Jasper
     abbrev: cat
     description: a black cat
-    maxHP: 10
+    maxHP: 4
+    AC: 12
+    attack: 0
+    damage: 1
     location: kitchen
     triggers:
       - events: TICK
@@ -592,6 +595,9 @@ creatures:
     abbrev: dustbunny
     description: a ball of dust and lint ... with two beady eyes
     maxHP: 1
+    AC: 6
+    attack: 0
+    damage: 0
     location: sitting
     triggers:
       - events: DIED
@@ -606,7 +612,10 @@ creatures:
     name: a rat
     abbrev: rat
     description: a black rat (rattus rattus)
-    maxHP: 2
+    maxHP: 1
+    AC: 10
+    attack: 0
+    damage: 1
     location: pantry
     triggers:
       - events: DIED
