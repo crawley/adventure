@@ -292,9 +292,6 @@ public class Item extends Entity {
                 }
             }
             break;
-        case DESTROY:
-            item.destroy();
-            break;
         case SET_FLAG:
             Long flag = ITEM_FLAGS.get(action.getArg()).flag();
             if (flag != null) {

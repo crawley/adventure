@@ -202,15 +202,22 @@ public abstract class Actor extends Entity {
             if (this.isYou()) {
                 creature.setAggressive(true);
             }
-            if (Arena.getRandom().nextBoolean()) {
+            int attack = new Dice(1, 20, 0).roll();
+            boolean critHit = attack == 20;
+            boolean miss = attack == 1;
+            boolean hit = critHit || 
+                    (!miss && attack + this.getAttackBonus() >= creature.getArmorClass());
+            if (hit) {
                 if (this.isYou()) {
-                    System.out.println("You hit " + definiteName(creature));
+                    System.out.print("You hit " + definiteName(creature));
                 } else {
-                    System.out.println(
+                    System.out.print(
                             capitalize(definiteName(this)) 
                             + " hits " + definiteName(creature));
                 }
-                creature.setHitpoints(creature.getHitpoints() - 1);
+                int damage = this.getDamage().roll();
+                System.out.println(" for " + damage + " HP of damage");
+                creature.setHitpoints(creature.getHitpoints() - damage);
                 if (creature.isDead()) {
                     if (creature.isYou()) {
                         throw new QuitException(
@@ -224,7 +231,7 @@ public abstract class Actor extends Entity {
                 }
             } else {
                 if (this.isYou()) {
-                    System.out.println("You miss " + definiteName(creature));
+                    System.out.println("You missed " + definiteName(creature));
                 } else {
                     System.out.println(
                             capitalize(definiteName(this))

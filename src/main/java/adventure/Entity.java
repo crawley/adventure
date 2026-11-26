@@ -325,6 +325,9 @@ public abstract class Entity {
                 System.out.println(action.getMessage());
             }
             break;
+        case DESTROY:
+            this.destroy();
+            break;
         default:
             throw new TriggerException(
                     "Verb '" + verb + "' not implemented");
