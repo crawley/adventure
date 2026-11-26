@@ -41,16 +41,21 @@ public class StatisticsAction implements Action {
 	        return 0;
 	    }
 	    
-	    System.out.print("HP:  " + target.getHitpoints());
-	    System.out.println(", MaxHP: " + target.getMaxHitpoints());
-	    System.out.print("STR: " + target.getStats().getStrength());
-	    System.out.println(", DEX:   " + target.getStats().getDexterity());
-	    System.out.print("CON: " + target.getStats().getConstitution());
-	    System.out.println(", INT:   " + target.getStats().getIntelligence());
-	    System.out.print("WIS: " + target.getStats().getWisdom());
-	    System.out.println(", CHA:   " + target.getStats().getCharisma());
-	    System.out.print("AC:  " + target.getArmorClass());
-	    System.out.println(", Attack: " + target.getAttackBonus());
+	    System.out.printf("%-8s %6d, %-8s %6d\n", 
+	            "HP:", target.getHitpoints(),
+                "MaxHP:", target.getMaxHitpoints());
+	    System.out.printf("%-8s %6d, %-8s %6d\n", 
+	            "STR:", target.getStats().getStrength(), 
+	            "DEX:", target.getStats().getDexterity());
+	    System.out.printf("%-8s %6d, %-8s %6d\n", 
+	            "CON:", target.getStats().getConstitution(),
+	            "INT:", target.getStats().getIntelligence());
+	    System.out.printf("%-8s %6d, %-8s %6d\n", 
+	            "WIS:", target.getStats().getWisdom(),
+	            "CHA:", target.getStats().getCharisma());
+	    System.out.printf("%-8s %6d, %-8s %6d\n", 
+	            "AC:", target.getArmorClass(),
+	            "Attack:", target.getAttackBonus());
 	    System.out.println("Damage: " + target.getDamage());
 	    
 	    PropertySet props = target.getProperties();
