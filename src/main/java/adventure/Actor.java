@@ -153,7 +153,7 @@ public abstract class Actor extends Entity {
 	    }
 	    Player player = Arena.getArena().getPlayer();
 	    if (aggressive && location == player.getLocation()) {
-	        attack(player);
+	        attack(player, null);
 	    }
 	    // TODO regenerate? get hungry? get tired? 
 	}
@@ -194,7 +194,7 @@ public abstract class Actor extends Entity {
         return this == Arena.getArena().getPlayer();
     }
 
-    public ActionResult attack(Actor creature) {
+    public ActionResult attack(Actor creature, Item weapon) {
         if (creature.isDead()) {
             return new ActionResult(Outcome.NOT_POSSIBLE, 
                     "it is already dead");
@@ -215,7 +215,13 @@ public abstract class Actor extends Entity {
                             capitalize(definiteName(this)) 
                             + " hits " + definiteName(creature));
                 }
-                int damage = this.getDamage().roll();
+                int damage;
+                if (weapon == null) {
+                    damage = this.getDamage().roll();
+                } else {
+                    Property prop = weapon.properties.lookup("damage");
+                    damage = Dice.valueOf(prop.stringValue()).roll();
+                }
                 System.out.println(" for " + damage + " HP of damage");
                 creature.setHitpoints(creature.getHitpoints() - damage);
                 if (creature.isDead()) {

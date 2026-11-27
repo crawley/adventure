@@ -521,6 +521,9 @@ actor_templates:
       - name: light
         type: string
         initial: ""
+      - name: weapon
+        type: string
+        initial: ""
         
 genera:
   - species: commoner
@@ -532,7 +535,7 @@ genera:
     cha: 10
     attack: 2
     damage: 1d4
-    hp: 4
+    hp: 10
     ac: 10
           
   - species: cat
@@ -575,9 +578,9 @@ creatures:
   - label: cat
     base: creature
     kind: PET
-    name: Jasper
+    name: a black cat
     abbrev: cat
-    description: a black cat
+    description: the black cat looks familiar, but it isn't a familiar.
     species: cat
     location: kitchen
     triggers:
@@ -603,7 +606,11 @@ creatures:
             arg: LIKES
           - verb: MESSAGE
             message: The cat sniffs the food and backs away.
-            
+      - events: DIED
+        actions:
+          - verb: SET_NAME
+            arg: a dead cat
+  
   - label: dustbunny
     base: creature
     kind: MONSTER
@@ -660,6 +667,17 @@ item_templates:
             arg: The food is consumed.
           - verb: CLEAR_FLAG
             arg: EDIBLE
+  - label: weapon
+    properties:
+      - name: damage
+        type: string
+        initial: 1d4
+      - name: two-handed
+        type: boolean
+        initial: N
+      - name: range
+        type: boolean
+        initial: N
 
 items:
   - label: knapsack
@@ -892,6 +910,7 @@ items:
 
   - label: machette
     name: a rusty machette
+    base: weapon
     flags: MOVEABLE TAKEABLE WIELDABLE
     location: inshed
     

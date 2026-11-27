@@ -16,12 +16,7 @@ public class OpenAction extends ActionBase {
         Item thing = null;
         Item tool = null;
         try {
-            String[] words;
-            if (args.length == 1) {
-                words = parseOne(args);
-            } else {
-                words = parseTwo(args, "with");
-            }
+            String[] words = parseOneOrTwo(args, "with");
             thing = resolveItem(actor, words[0], 
                     Context.ITEMS_HELD, Context.ITEMS_ON_FLOOR, 
                     Context.ITEMS_ON_WALLS, Context.PORTALS);

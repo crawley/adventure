@@ -119,6 +119,15 @@ public abstract class ActionBase implements Action {
         throw new ActionException("Too many arguments for " + verb + ".");
     }
     
+    protected String[] parseOneOrTwo(String[] args, String keyword) 
+            throws ActionException {
+        if (args.length == 1) {
+            return parseOne(args);
+        } else {
+            return parseTwo(args, keyword);
+        }
+    }
+    
     protected Direction parseDirection(String word) throws ActionException {
         try {
             return Direction.valueOf(word);
