@@ -17,18 +17,20 @@ public class StatsBlock {
     }
     
     private final int[] coreStats;
+    private double level;
     private Dice damage;
     private int attackBonus;
     private int armorClass;
     private int hitPoints;
     
     public StatsBlock(int strength, int dexterity, int charisma, int wisdom,
-            int intelligence, int constitution, Dice damage,
+            int intelligence, int constitution, double level, Dice damage,
             int attackBonus, int armorClass, int hitPoints) {
         super();
         this.coreStats = new int[] {
                 strength, dexterity, charisma, 
                 wisdom, intelligence, constitution};
+        this.level = level;
         this.damage = damage;
         this.attackBonus = attackBonus;
         this.armorClass = armorClass;
@@ -71,6 +73,14 @@ public class StatsBlock {
         coreStats[stat.ordinal()] = newValue;
     }
     
+    public double getLevel() {
+        return level;
+    }
+    
+    public int getProficiencyBonus() {
+        return 2 + ((int) level - 1) / 4;
+    }
+    
     public Dice getDamage() {
         return damage;
     }
@@ -87,6 +97,10 @@ public class StatsBlock {
         return hitPoints;
     }
     
+    protected void setLevel(int level) {
+        this.level = level;
+    }
+
     protected void setDamage(Dice damage) {
         this.damage = damage;
     }
@@ -107,7 +121,7 @@ public class StatsBlock {
         return new Stats(this.getStrength(), this.getDexterity(), 
                 this.getCharisma(), this.getWisdom(), 
                 this.getIntelligence(), this.getConstitution(), 
-                this.damage, this.attackBonus, this.armorClass, 
-                this.hitPoints, this);
+                this.level, this.damage, this.attackBonus, 
+                this.armorClass, this.hitPoints, this);
     }
 }

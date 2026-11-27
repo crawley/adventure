@@ -194,6 +194,18 @@ public abstract class Actor extends Entity {
     public boolean isYou() {
         return this == Arena.getArena().getPlayer();
     }
+    
+    public int getProficiency(Item weapon) {
+        if (weapon == null) {
+            return stats.getProficiencyBonus();
+        } else {
+            return getWeaponProficiencyBonus(weapon);
+        }
+    }
+    
+    public int getWeaponProficiencyBonus(Item weapon) {
+        return 0;
+    }
 
     public ActionResult attack(Actor creature, Item weapon) {
         if (creature.isDead()) {
@@ -206,7 +218,9 @@ public abstract class Actor extends Entity {
             int attack = new Dice(1, 20, 0).roll();
             boolean critHit = attack == 20;
             boolean miss = attack == 1;
-            attack += attack + getAttackBonus() + stats.getModifier(Stat.STR);
+            attack += attack + getAttackBonus();
+            attack += getProficiency(weapon);
+            attack += stats.getModifier(Stat.STR);
             boolean hit = critHit || 
                     (!miss && attack >= creature.getArmorClass());
             if (hit) {

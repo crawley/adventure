@@ -9,7 +9,22 @@ public class Player extends Person {
                 Arena.getArena().lookupSpecies("commoner").getStatsBlock().toStats());
     }
     
+    @Override
     public void onTick() {
         // nothing
+    }
+    
+    @Override
+    public int getWeaponProficiencyBonus(Item weapon) {
+        Property prop = properties.lookup("trained");
+        if (prop == null) {
+            return 0;
+        }
+        String value = prop.stringValue();
+        if (weapon.getAbbrev().equals(value)) {
+            return this.getStats().getProficiencyBonus();
+        } else {
+            return 0;
+        }
     }
 }

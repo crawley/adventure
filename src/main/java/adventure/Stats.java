@@ -5,11 +5,11 @@ public class Stats extends StatsBlock {
     private final StatsBlock statsBlock;
 
     public Stats(int strength, int dexterity, int charisma, int wisdom,
-            int intelligence, int constitution, Dice damage,
+            int intelligence, int constitution, double level, Dice damage,
             int attackBonus, int armorClass, int hitPoints,
             StatsBlock statsBlock) {
         super(strength, dexterity, charisma, wisdom, intelligence, 
-                constitution, damage, attackBonus, armorClass, hitPoints);
+                constitution, level, damage, attackBonus, armorClass, hitPoints);
         this.statsBlock = statsBlock;
     }
 
