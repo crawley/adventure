@@ -1,12 +1,22 @@
 package adventure;
 
 public class StatsBlock {
-    private int strength;
-    private int dexterity;
-    private int charisma;
-    private int wisdom;
-    private int intelligence;
-    private int constitution;
+    public enum Stat {
+        STR("strength"), DEX("dexterity"), CHA("charisma"),
+        WIS("wisdom"), INT("intelligence"), CON("constitution");
+        
+        private final String name;
+        
+        Stat(String name) {
+            this.name = name;
+        }
+
+        public String getName() {
+            return name;
+        }
+    }
+    
+    private final int[] coreStats;
     private Dice damage;
     private int attackBonus;
     private int armorClass;
@@ -16,12 +26,9 @@ public class StatsBlock {
             int intelligence, int constitution, Dice damage,
             int attackBonus, int armorClass, int hitPoints) {
         super();
-        this.strength = strength;
-        this.dexterity = dexterity;
-        this.charisma = charisma;
-        this.wisdom = wisdom;
-        this.intelligence = intelligence;
-        this.constitution = constitution;
+        this.coreStats = new int[] {
+                strength, dexterity, charisma, 
+                wisdom, intelligence, constitution};
         this.damage = damage;
         this.attackBonus = attackBonus;
         this.armorClass = armorClass;
@@ -29,29 +36,41 @@ public class StatsBlock {
     }
 
     public int getStrength() {
-        return strength;
+        return getCoreStat(Stat.STR);
     }
 
     public int getDexterity() {
-        return dexterity;
+        return getCoreStat(Stat.DEX);
     }
 
     public int getCharisma() {
-        return charisma;
+        return getCoreStat(Stat.CHA);
     }
 
     public int getWisdom() {
-        return wisdom;
+        return getCoreStat(Stat.WIS);
     }
 
     public int getIntelligence() {
-        return intelligence;
+        return getCoreStat(Stat.INT);
     }
 
     public int getConstitution() {
-        return constitution;
+        return getCoreStat(Stat.CON);
+    }
+    
+    public int getCoreStat(Stat stat) {
+        return coreStats[stat.ordinal()];
+    }
+    
+    public int getModifier(Stat stat) {
+        return (getCoreStat(stat) - 10) / 2;
     }
 
+    public void setCoreStat(Stat stat, int newValue) {
+        coreStats[stat.ordinal()] = newValue;
+    }
+    
     public Dice getDamage() {
         return damage;
     }
@@ -68,30 +87,6 @@ public class StatsBlock {
         return hitPoints;
     }
     
-    protected void setStrength(int strength) {
-        this.strength = strength;
-    }
-
-    protected void setDexterity(int dexterity) {
-        this.dexterity = dexterity;
-    }
-
-    protected void setCharisma(int charisma) {
-        this.charisma = charisma;
-    }
-
-    protected void setWisdom(int wisdom) {
-        this.wisdom = wisdom;
-    }
-
-    protected void setIntelligence(int intelligence) {
-        this.intelligence = intelligence;
-    }
-
-    protected void setConstitution(int constitution) {
-        this.constitution = constitution;
-    }
-
     protected void setDamage(Dice damage) {
         this.damage = damage;
     }
@@ -109,8 +104,9 @@ public class StatsBlock {
     }
     
     public Stats toStats() {
-        return new Stats(this.strength, this.dexterity, this.charisma, 
-                this.wisdom, this.intelligence, this.constitution, 
+        return new Stats(this.getStrength(), this.getDexterity(), 
+                this.getCharisma(), this.getWisdom(), 
+                this.getIntelligence(), this.getConstitution(), 
                 this.damage, this.attackBonus, this.armorClass, 
                 this.hitPoints, this);
     }

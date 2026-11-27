@@ -2,6 +2,7 @@ package adventure;
 
 import java.util.List;
 
+import adventure.StatsBlock.Stat;
 import adventure.Trigger.Event;
 import adventure.actions.ActionResult;
 import adventure.actions.ActionResult.Outcome;
@@ -205,8 +206,9 @@ public abstract class Actor extends Entity {
             int attack = new Dice(1, 20, 0).roll();
             boolean critHit = attack == 20;
             boolean miss = attack == 1;
+            attack += attack + getAttackBonus() + stats.getModifier(Stat.STR);
             boolean hit = critHit || 
-                    (!miss && attack + this.getAttackBonus() >= creature.getArmorClass());
+                    (!miss && attack >= creature.getArmorClass());
             if (hit) {
                 if (this.isYou()) {
                     System.out.print("You hit " + definiteName(creature));
