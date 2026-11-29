@@ -73,6 +73,10 @@ public class StatsBlock {
         coreStats[stat.ordinal()] = newValue;
     }
     
+    /**
+     * A character's Level or a monster's CR.  The value is a floating point
+     * to support fractional CRs.
+     */
     public double getLevel() {
         return level;
     }
