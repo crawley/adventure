@@ -47,7 +47,7 @@ public class Location extends Entity {
 
     public Location(LocationType type, String label, String name, 
             String abbrev, String description, long flags, 
-            Template base, List<Trigger> triggers, PropertySet properties) {
+            Category base, List<Trigger> triggers, PropertySet properties) {
 		super(label, name, abbrev, description, flags, base, triggers, properties);
 		this.type = type;
 		this.vistas = new ArrayList<>();

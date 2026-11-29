@@ -40,7 +40,7 @@ public class Item extends Entity {
     };
     
     public Item(String label, String name, String abbrev, 
-            String description, long flags, Template base,
+            String description, long flags, Category base,
             List<Trigger> triggers, PropertySet properties) {
         super(label, name, abbrev, description, flags, base, triggers, properties);
         

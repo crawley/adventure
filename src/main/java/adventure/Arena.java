@@ -16,7 +16,7 @@ import org.yaml.snakeyaml.Yaml;
 import adventure.Entity.FlagDescriptor;
 import adventure.Exit.ExitType;
 import adventure.Location.LocationType;
-import adventure.Template.Kind;
+import adventure.Category.Kind;
 import adventure.Trigger.Event;
 import adventure.Triggered.Verb;
 
@@ -73,7 +73,7 @@ public class Arena {
 	
 	public Item makeItem(String kind, String location, String label, String name, 
 	        String abbrev, String description, long flags, 
-	        Template base, List<Trigger> triggers, PropertySet props) {
+	        Category base, List<Trigger> triggers, PropertySet props) {
 	    if (abbrev == null) {
 	        abbrev = label;
 	    }
@@ -102,7 +102,7 @@ public class Arena {
 	}
 	
 	public Entity makeActor(String label, String kind, String location, 
-	        String name, String abbrev, String description, Template base,
+	        String name, String abbrev, String description, Category base,
 	        List<Trigger> triggers, PropertySet props, Species species) { 
 	    Location loc = parseLocation(location);
 	    Actor.Kind actorKind = Actor.Kind.valueOf(kind);
@@ -163,9 +163,9 @@ public class Arena {
 		
 		Arena arena = new Arena((String) loaded.get("start"));
 		
-		parseTemplates(loaded, "location_templates", Template.Kind.LOCATION);
-		parseTemplates(loaded, "actor_templates", Template.Kind.ACTOR);
-		parseTemplates(loaded, "item_templates", Template.Kind.ITEM);
+		parseCategories(loaded, "location_categories", Category.Kind.LOCATION);
+		parseCategories(loaded, "actor_categories", Category.Kind.ACTOR);
+		parseCategories(loaded, "item_categories", Category.Kind.ITEM);
 
 		List<Object> locations = (List<Object>) loaded.get("locations");
 		for (Object data: locations) {
@@ -183,7 +183,7 @@ public class Arena {
 	        }
             LocationType kind = 
                     LocationType.valueOf(getString(locData, "type"));
-            Template base = parseBaseReference(locData);
+            Category base = parseBaseReference(locData);
             List<Trigger> triggers = parseTriggers(locData);
             PropertySet properties = parseProperties(locData);
             Location location = 
@@ -270,7 +270,7 @@ public class Arena {
 	        Map<String, Object> creatureData = (Map<String, Object>) data;
 	        List<Trigger> triggers = parseTriggers(creatureData);
 	        PropertySet props = parseProperties(creatureData);
-	        Template base = parseBaseReference(creatureData);
+	        Category base = parseBaseReference(creatureData);
             Species species = arena.allSpecies.get(getString(creatureData, "species"));
 	        arena.makeActor(
 	                getString(creatureData, "label"), 
@@ -298,7 +298,7 @@ public class Arena {
 	}
 
     @SuppressWarnings("unchecked")
-    private static void parseTemplates(Map<String, Object> data, 
+    private static void parseCategories(Map<String, Object> data, 
             String tag, Kind kind) {
         List<Object> templates = (List<Object>) data.get(tag);
         if (templates == null) {
@@ -308,15 +308,15 @@ public class Arena {
             Map<String, Object> templateData = (Map<String, Object>) obj;
             List<Trigger> triggers = parseTriggers(templateData);
             PropertySet properties = parseProperties(templateData);
-            Template base = parseBaseReference(templateData);
+            Category base = parseBaseReference(templateData);
             String label = getString(templateData, "label");
-            new Template(kind, label, base, triggers, properties);
+            new Category(kind, label, base, triggers, properties);
         }
     }
 
-    private static Template parseBaseReference(Map<String, Object> templateData) {
+    private static Category parseBaseReference(Map<String, Object> templateData) {
         String name = getOptString(templateData, "base");
-        Template base = (name == null) ? null : Template.lookup(name);
+        Category base = (name == null) ? null : Category.lookup(name);
         return base;
     }
 
@@ -377,7 +377,7 @@ public class Arena {
                 Item.ITEM_FLAGS);
         List<Trigger> triggers = parseTriggers(itemData);
         PropertySet props = parseProperties(itemData);
-        Template base = parseBaseReference(itemData);
+        Category base = parseBaseReference(itemData);
         Item item = makeItem(
                 getOptString(itemData, "kind"), 
                 getOptString(itemData, "location"), 

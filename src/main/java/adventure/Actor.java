@@ -22,7 +22,7 @@ public abstract class Actor extends Entity {
     
     
 	public Actor(Kind kind, String label, String name, String abbrev,
-	        String description, long flags, Location location, Template base,
+	        String description, long flags, Location location, Category base,
 	        List<Trigger> triggers, PropertySet properties,
 	        Stats stats) {
 		super(label, name, abbrev, description, flags, base, triggers, properties);

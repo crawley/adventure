@@ -5,7 +5,7 @@ import java.util.List;
 public class Pet extends Actor {
     
 	public Pet(Kind kind, String label, String name, String abbrev,
-	        String description, long flags, Location location, Template base,
+	        String description, long flags, Location location, Category base,
 	        List<Trigger> triggers, PropertySet properties, Stats stats) {
 		super(kind, label, name, abbrev, description, flags, location, 
 		        base, triggers, properties, stats);

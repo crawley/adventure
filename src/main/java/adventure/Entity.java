@@ -26,7 +26,7 @@ public abstract class Entity {
     private String abbrev;
     private long flags;
 
-    protected final Template base;
+    protected final Category base;
     protected final List<Trigger> triggers;
     protected final PropertySet properties;
     
@@ -48,7 +48,7 @@ public abstract class Entity {
      * @throws EntityException if the label is non-unique.
      */
     public Entity(String label, String name, String abbrev, String description, 
-            long flags, Template base, List<Trigger> triggers, PropertySet properties) {
+            long flags, Category base, List<Trigger> triggers, PropertySet properties) {
         super();
         this.label = label;
         this.name = name;
@@ -71,7 +71,7 @@ public abstract class Entity {
      * 
      * @param base the base template.
      */
-    private void mergeBaseProperties(Template base) {
+    private void mergeBaseProperties(Category base) {
         while (base != null) {
             PropertySet baseProps = base.getProperties();
             for (String key: baseProps.keys()) {
@@ -227,7 +227,7 @@ public abstract class Entity {
         }
     }
 
-    public Template getBase() {
+    public Category getBase() {
         return base;
     }
 
@@ -242,7 +242,7 @@ public abstract class Entity {
     public void trigger(Trigger.Event event, Entity other) {
         boolean override = false;
         List<Trigger> triggers = this.triggers;
-        Template base = this.base;
+        Category base = this.base;
         while (triggers != null) {
             for (Trigger trigger: triggers) {
                 if (!trigger.getEvents().contains(event)) {

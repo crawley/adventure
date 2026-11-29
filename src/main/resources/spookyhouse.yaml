@@ -501,7 +501,7 @@ exits:
     forwards: s
     backwards: n
         
-actor_templates:
+actor_categories:
   - label: creature
     properties:
       - name: hunger
@@ -644,7 +644,7 @@ creatures:
           - verb: SET_NAME
             arg: a dead rat
 
-item_templates:
+item_categories:
   - label: food
     properties:
       - name: calories
@@ -671,17 +671,47 @@ item_templates:
             arg: The food is consumed.
           - verb: CLEAR_FLAG
             arg: EDIBLE
+            
   - label: weapon
     properties:
       - name: damage
         type: string
-        initial: 1d4
-      - name: two-handed
+        initial: ""
+      - name: ammunition
+        type: boolean
+        initial: N
+      - name: finesse
+        type: boolean
+        initial: N
+      - name: heavy
+        type: boolean
+        initial: N
+      - name: light
+        type: boolean
+        initial: N
+      - name: loading
         type: boolean
         initial: N
       - name: range
+        type: string
+        initial: ""
+      - name: reach
         type: boolean
         initial: N
+      - name: special
+        type: boolean
+        initial: N
+      - name: thrown
+        type: boolean
+        initial: N
+      - name: two-handed
+        type: boolean
+        initial: N
+      - name: versatile
+        type: string
+        initial: ""
+        
+  - label: armor
 
 items:
   - label: knapsack
@@ -917,7 +947,31 @@ items:
     base: weapon
     flags: MOVEABLE TAKEABLE WIELDABLE
     location: inshed
-    
+    properties:
+      - name: light
+        type: boolean
+        initial: Y
+      - name: damage
+        type: string
+        initial: 1d4
+          
+  - label: cutlass
+    name: a cutlass
+    base: weapon
+    description: an old but servicable cutlass
+    flags: MOVEABLE TAKEABLE WIELDABLE
+    location: inshed
+    properties:
+      - name: finesse
+        type: boolean
+        initial: Y
+      - name: light
+        type: boolean
+        initial: Y
+      - name: damage
+        type: string
+        initial: 1d6
+            
   - label: whetstone
     name: a whetstone for sharpening tools
     flags: MOVEABLE TAKEABLE

@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class Template {
+public class Category {
     
     public enum Kind {
         ACTOR, ITEM, LOCATION
@@ -12,13 +12,13 @@ public class Template {
     
     private final Kind kind;
     private final String label;
-    private final Template base;
+    private final Category base;
     private final List<Trigger> triggers;
     private final PropertySet properties;
 
-    private static Map<String, Template> allTemplates = new HashMap<>();
+    private static Map<String, Category> allTemplates = new HashMap<>();
     
-    public Template(Kind kind, String label, Template base, List<Trigger> triggers, PropertySet properties) {
+    public Category(Kind kind, String label, Category base, List<Trigger> triggers, PropertySet properties) {
         super();
         this.kind = kind;
         this.label = label;
@@ -42,7 +42,7 @@ public class Template {
         return label;
     }
 
-    public Template getBase() {
+    public Category getBase() {
         return base;
     }
 
@@ -54,8 +54,8 @@ public class Template {
         return properties;
     }
     
-    public static Template lookup(String label) {
-        Template template = allTemplates.get(label);
+    public static Category lookup(String label) {
+        Category template = allTemplates.get(label);
         if (template == null) {
             throw new ArenaException("No template with label '" + label + "'");
         } else {
