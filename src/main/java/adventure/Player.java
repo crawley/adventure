@@ -61,19 +61,35 @@ public class Player extends Person {
         classChoices.put(Klass.Wizard, 
                 new Stat[] {Stat.INT, Stat.CON});
     }
+    
+    private final Race race;
+    private final Klass klass;
 
     public Player(Location location) {
         super(Actor.Kind.PLAYER, "player", "you", 
                 "player", "the player (you)", 0L, location, 
                 Template.lookup("player"), null, null, 
                 Arena.getArena().lookupSpecies("commoner").getStatsBlock().toStats());
+        race = null;
+        klass = null;
     }
     
-    public Player(Location location, String name, StatsBlock statsBlock) {
+    public Player(Location location, String name, 
+            Race race, Klass klass, StatsBlock statsBlock) {
         super(Actor.Kind.PLAYER, "player", "you", 
                 "player", name + " (you)", 0L, location, 
                 Template.lookup("player"), null, null, 
                 statsBlock.toStats());
+        this.race = race;
+        this.klass = klass;
+    }
+
+    public Race getRace() {
+        return race;
+    }
+
+    public Klass getKlass() {
+        return klass;
     }
 
     @Override
@@ -165,6 +181,6 @@ public class Player extends Person {
                 strength, dexterity, charisma, wisdom,
                 intelligence, constitution, level, damage, 
                 0, armorClass, hitPoints);
-        return new Player(location, name, statsBlock);
+        return new Player(location, name, race, klass, statsBlock);
     }
 }
