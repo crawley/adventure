@@ -66,7 +66,7 @@ public class StatsBlock {
     }
     
     public int getModifier(Stat stat) {
-        return (getCoreStat(stat) - 10) / 2;
+        return modifier(getCoreStat(stat));
     }
 
     public void setCoreStat(Stat stat, int newValue) {
@@ -123,5 +123,10 @@ public class StatsBlock {
                 this.getIntelligence(), this.getConstitution(), 
                 this.level, this.damage, this.attackBonus, 
                 this.armorClass, this.hitPoints, this);
+    }
+
+    public static int modifier(int score) {
+        return (score - 10) / 2;
+
     }
 }

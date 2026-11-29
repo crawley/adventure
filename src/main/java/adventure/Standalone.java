@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 
+import adventure.Player.Klass;
+import adventure.Player.Race;
 import adventure.actions.Action;
 import adventure.actions.Actions;
 
@@ -25,7 +27,8 @@ public class Standalone implements Runnable {
 			throw new ArenaException("Can't find or read arena file '" +
 					fileName + "'", ex);
 		}
-		player = new Player(arena.getStart());
+		player = Player.generate(arena.getStart(), 
+		        "Fred", Race.Human, Klass.Fighter, 1);
 		arena.setPlayer(player);
 	}
 
