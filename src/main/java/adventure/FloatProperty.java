@@ -16,6 +16,10 @@ public class FloatProperty extends NumberProperty {
         this.setValue(initial);
     }
     
+    public FloatProperty(String name, double initial) {
+        this(name, initial, Double.MIN_VALUE, Double.MAX_VALUE);
+    }
+
     @Override
     public int intValue() {
         return (int) getValue();

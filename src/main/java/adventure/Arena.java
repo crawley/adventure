@@ -11,6 +11,8 @@ import java.util.Random;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.apache.commons.text.StringTokenizer;
+import org.apache.commons.text.matcher.StringMatcherFactory;
 import org.yaml.snakeyaml.Yaml;
 
 import adventure.Entity.FlagDescriptor;
@@ -256,7 +258,7 @@ public class Arena {
 	                getInteger(speciesData, "wis"),
 	                getInteger(speciesData, "int"),
                     getInteger(speciesData, "con"),
-                    getFloat(speciesData, "cr"),
+                    getDouble(speciesData, "cr"),
 	                Dice.valueOf(getString(speciesData, "damage")),
 	                getInteger(speciesData, "attack"),
 	                getInteger(speciesData, "ac"),
@@ -327,29 +329,71 @@ public class Arena {
         if (propsData != null) {
             for (Object obj: propsData) {
                 Map<String, Object> propData = (Map<String, Object>) obj;
-                String name = getString(propData, "name");
-                String type = getString(propData, "type");
-                Property prop = switch (type) {
-                case "boolean" -> new BooleanProperty(name, 
+                Property prop;
+                String propString = getOptString(propData, "prop");
+                if (propString == null) {
+                    String name = getString(propData, "name");
+                    String type = getString(propData, "type");
+                    prop = switch (type) {
+                    case "boolean" -> new BooleanProperty(name, 
                             getBoolean(propData, "initial"));
-                case "string" -> new StringProperty(name, 
+                    case "string" -> new StringProperty(name, 
                             getString(propData, "initial"));
-                case "int" -> new IntegerProperty(name, 
+                    case "int" -> new IntegerProperty(name, 
                             getInteger(propData, "initial"), 
                             getOptInteger(propData, "min", Integer.MIN_VALUE), 
                             getOptInteger(propData, "max", Integer.MAX_VALUE));
-                case "float" -> new FloatProperty(name, 
-                            getFloat(propData, "initial"), 
-                            getOptFloat(propData, "min", Float.MIN_VALUE), 
-                            getOptFloat(propData, "max", Float.MAX_VALUE));
-                default ->
+                    case "float" -> new FloatProperty(name, 
+                            getDouble(propData, "initial"), 
+                            getOptDouble(propData, "min", Float.MIN_VALUE), 
+                            getOptDouble(propData, "max", Float.MAX_VALUE));
+                    default ->
                     throw new ArenaException(
                             "property type '" + type + "' not recognized");
-                };
+                    };
+                } else {
+                    prop = parseProperty(propString);
+                }
                 props.add(prop);
             }
         }
         return props;
+    }
+
+    private static Property parseProperty(String propString) {
+        StringTokenizer st = new StringTokenizer(propString, 
+                StringMatcherFactory.INSTANCE.charSetMatcher(
+                        '\n', '\r', '\t', ' '),
+                StringMatcherFactory.INSTANCE.quoteMatcher());
+        String type = st.nextToken();
+        String name = st.next();
+        if (type == null || name == null) {
+            throw new ArenaException(
+                    "expected <type> <name> in property spec '" 
+                            + propString + "'");
+        }
+        String init = null;
+        String eq = st.nextToken();
+        if (eq != null) {
+            if (eq.equals("=")) {
+                init = st.nextToken();
+            } else {
+                throw new ArenaException(
+                        "expected '=' after <name> in property spec '" 
+                                + propString + "'");
+            }
+        }
+        
+        Property prop = switch (type) {
+        case "boolean" -> new BooleanProperty(name, parseBoolean(name, init));
+        case "string" -> new StringProperty(name, init);
+        case "int" -> new IntegerProperty(name, parseInteger(name, init));
+        case "float" -> new FloatProperty(name, parseDouble(name, init));
+        default ->
+        throw new ArenaException(
+                "property type '" + type + "' not recognized");
+        };
+        return prop;
     }
 
     private Item parsePortal(Map<String, Object> exitData) {
@@ -450,12 +494,15 @@ public class Arena {
     }
     
     private static int getInteger(Map<String, Object> data, String tag) {
+        return parseInteger(tag, getString(data, tag));
+    }
+    
+    private static int parseInteger(String tag, String value) {
         try {
-            return Integer.parseInt(getString(data, tag));
+            return Integer.parseInt(value);
         } catch (NumberFormatException ex) {
             throw new ArenaException(
-                    "Value of '" + tag + "' is not an integer",
-                    ex);
+                    "Expected an integer for '" + tag + "'", ex);
         }
     }
     
@@ -464,36 +511,31 @@ public class Arena {
         String value = getOptString(data, tag);
         if (value == null) {
             return defaultValue;
-        }
+        } else {
+            return parseInteger(tag, value);
+        } 
+    }
+    
+    private static double getDouble(Map<String, Object> data, String tag) {
+        return parseDouble(tag, getString(data, tag));
+    }
+
+    private static double parseDouble(String tag, String value) {
         try {
-            return Integer.parseInt(value);
+            return Double.parseDouble(value);
         } catch (NumberFormatException ex) {
             throw new ArenaException(
-                    "Value of '" + tag + "' is not an integer", ex);
+                    "Expected a double for '" + tag + "'", ex);
         }
     }
     
-    private static float getFloat(Map<String, Object> data, String tag) {
-        try {
-            return Float.parseFloat(getString(data, tag));
-        } catch (NumberFormatException ex) {
-            throw new ArenaException(
-                    "Value of '" + tag + "' is not an float", ex);
-        }
-    }
-    
-    private static float getOptFloat(Map<String, Object> data, 
-            String tag, float defaultValue) {
+    private static double getOptDouble(Map<String, Object> data, 
+            String tag, double defaultValue) {
         String value = getOptString(data, tag);
         if (value == null) {
             return defaultValue;
         } 
-        try {
-            return Float.parseFloat(value);
-        } catch (NumberFormatException ex) {
-            throw new ArenaException(
-                    "Value of '" + tag + "' is not an float", ex);
-        }
+        return parseDouble(tag, value);
     }
     
     @SuppressWarnings("unchecked")

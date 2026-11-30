@@ -16,6 +16,10 @@ public class IntegerProperty extends NumberProperty {
         this.setValue(initial);
     }
     
+    public IntegerProperty(String name, int initial) {
+        this(name, initial, Integer.MIN_VALUE, Integer.MAX_VALUE);
+    }
+
     @Override
     public int intValue() {
         return getValue();

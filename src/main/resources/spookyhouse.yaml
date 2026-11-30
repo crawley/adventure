@@ -518,12 +518,8 @@ actor_categories:
   - label: player
     base: creature
     properties:
-      - name: light
-        type: string
-        initial: ""
-      - name: weapon
-        type: string
-        initial: ""
+      - prop: string light = ""
+      - prop: string weapon = ""
         
 genera:
   - species: commoner
@@ -647,9 +643,7 @@ creatures:
 item_categories:
   - label: food
     properties:
-      - name: calories
-        type: int
-        initial: 10
+      - prop: int calories = 10
     triggers:
       - events: CONSUMED
         actions:
@@ -674,42 +668,18 @@ item_categories:
             
   - label: weapon
     properties:
-      - name: damage
-        type: string
-        initial: ""
-      - name: ammunition
-        type: boolean
-        initial: N
-      - name: finesse
-        type: boolean
-        initial: N
-      - name: heavy
-        type: boolean
-        initial: N
-      - name: light
-        type: boolean
-        initial: N
-      - name: loading
-        type: boolean
-        initial: N
-      - name: range
-        type: string
-        initial: ""
-      - name: reach
-        type: boolean
-        initial: N
-      - name: special
-        type: boolean
-        initial: N
-      - name: thrown
-        type: boolean
-        initial: N
-      - name: two-handed
-        type: boolean
-        initial: N
-      - name: versatile
-        type: string
-        initial: ""
+      - prop: string damage =  ""
+      - prop: boolean ammunition = N
+      - prop: boolean finesse = N
+      - prop: boolean heavy = N
+      - prop: boolean light = N
+      - prop: boolean loading = N
+      - prop: string range = ""
+      - prop: boolean reach = N
+      - prop: boolean special = N
+      - prop: boolean thrown = N
+      - prop: boolean two-handed = N
+      - prop: string versatile = ""
         
   - label: armor
 
@@ -783,9 +753,7 @@ items:
                 message: You feel stupid
               - verb: DESTROY
         properties:
-          - name: calories
-            type: int
-            initial: 0
+          - prop: int calories = 0
           
   - label: kitchendrawer
     kind: CONTAINER
@@ -840,9 +808,7 @@ items:
     location: porch
     flags: TAKEABLE
     properties:
-      - name: hidden
-        type: boolean
-        initial: Y
+      - prop: boolean hidden = Y
     
   - label: chest
     kind: CONTAINER
@@ -851,9 +817,7 @@ items:
     location: sitting
     flags: MOVEABLE OPENABLE LOCKABLE
     properties:
-      - name: locked
-        type: boolean
-        initial: Y
+      - prop: boolean locked = Y
     
   - label: chestkey
     name: a rusty iron key
@@ -904,9 +868,7 @@ items:
     flags: MOVEABLE OPENABLE TAKEABLE EDIBLE
     location: pantry
     properties:
-      - name: calories
-        type: int
-        initial: 20
+      - prop: int calories = 20
 
   - label: beans
     base: cannedfood
@@ -938,9 +900,7 @@ items:
     flags: MOVEABLE OPENABLE TAKEABLE EDIBLE
     location: pantry
     properties:
-      - name: calories
-        type: int
-        initial: 100
+      - prop: int calories = 100
 
   - label: machette
     name: a rusty machette
@@ -948,12 +908,8 @@ items:
     flags: MOVEABLE TAKEABLE WIELDABLE
     location: inshed
     properties:
-      - name: light
-        type: boolean
-        initial: Y
-      - name: damage
-        type: string
-        initial: 1d4
+      - prop: boolean light = Y
+      - prop: string damage = 1d4
           
   - label: cutlass
     name: a cutlass
@@ -962,15 +918,9 @@ items:
     flags: MOVEABLE TAKEABLE WIELDABLE
     location: inshed
     properties:
-      - name: finesse
-        type: boolean
-        initial: Y
-      - name: light
-        type: boolean
-        initial: Y
-      - name: damage
-        type: string
-        initial: 1d6
+      - prop: boolean finesse = Y
+      - prop: boolean light = Y
+      - prop: string damage = 1d6
             
   - label: whetstone
     name: a whetstone for sharpening tools
