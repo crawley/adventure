@@ -1,12 +1,16 @@
 package adventure;
 
+import static adventure.actions.Grammar.capitalize;
+import static adventure.actions.Grammar.definiteName;
+
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import adventure.StatsBlock.Stat;
 import adventure.Trigger.Event;
 import adventure.actions.ActionResult;
 import adventure.actions.ActionResult.Outcome;
-import static adventure.actions.Grammar.*;
 
 public abstract class Actor extends Entity {
     
@@ -20,6 +24,7 @@ public abstract class Actor extends Entity {
     private boolean fearful;
     private final Stats stats;
     
+    public static final Map<String, FlagDescriptor> ACTOR_FLAGS = new HashMap<>();
     
 	public Actor(Kind kind, String label, String name, String abbrev,
 	        String description, long flags, Location location, Category base,

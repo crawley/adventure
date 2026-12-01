@@ -15,10 +15,10 @@ import org.apache.commons.text.StringTokenizer;
 import org.apache.commons.text.matcher.StringMatcherFactory;
 import org.yaml.snakeyaml.Yaml;
 
+import adventure.Category.Kind;
 import adventure.Entity.FlagDescriptor;
 import adventure.Exit.ExitType;
 import adventure.Location.LocationType;
-import adventure.Category.Kind;
 import adventure.Trigger.Event;
 import adventure.Triggered.Verb;
 
@@ -312,7 +312,10 @@ public class Arena {
             PropertySet properties = parseProperties(templateData);
             Category base = parseBaseReference(templateData);
             String label = getString(templateData, "label");
-            new Category(kind, label, base, triggers, properties);
+            long flags = parseFlags(
+                    getOptString(templateData, "flags"), "category", 
+                    Item.ITEM_FLAGS, Actor.ACTOR_FLAGS, Location.LOCATION_FLAGS);
+            new Category(kind, label, base, flags, triggers, properties);
         }
     }
 
@@ -588,12 +591,17 @@ public class Arena {
     }
 
     private static long parseFlags(String flagString, String kind,
-            Map<String, FlagDescriptor> descriptors) {
+            @SuppressWarnings("unchecked") Map<String, FlagDescriptor> ... maps) {
         long flags = 0L;
         if (flagString != null) {
             String[] words = flagString.split("\\s+");
             for (String word: words) {
-                FlagDescriptor flag = descriptors.get(word.toUpperCase());
+                FlagDescriptor flag = null;
+                for (Map<String, FlagDescriptor> map: maps) {
+                    if (flag == null) {
+                        flag = map.get(word.toUpperCase());
+                    }
+                }
                 if (flag == null) {
                     throw new ArenaException(
                             "Unknown " + kind + " flag '" + word + "'");

@@ -42,7 +42,7 @@ public abstract class Entity {
      * @param name a name for the entity
      * @param abbrev a short tag for use in commands.  If null, default to the label.
      * @param description a description for the entity.
-     * @param flags
+     * @param flags the entity's flags.  If zero, flags are inherited from base.
      * @param triggers 
      * @param properties the entity's initial property set
      * @throws EntityException if the label is non-unique.
@@ -54,7 +54,7 @@ public abstract class Entity {
         this.name = name;
         this.abbrev = abbrev == null ? label : abbrev;
         this.description = description;
-        this.flags = flags;
+        this.flags = (flags != 0) ? flags : (base != null) ? base.getFlags() : 0L;
         this.base = base;
         this.triggers = (triggers == null) ? new ArrayList<>() : triggers;
         this.properties = (properties == null) ? new PropertySet() : properties;

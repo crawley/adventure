@@ -13,12 +13,14 @@ public class Category {
     private final Kind kind;
     private final String label;
     private final Category base;
+    private final long flags;
     private final List<Trigger> triggers;
     private final PropertySet properties;
 
     private static Map<String, Category> allTemplates = new HashMap<>();
     
-    public Category(Kind kind, String label, Category base, List<Trigger> triggers, PropertySet properties) {
+    public Category(Kind kind, String label, Category base, 
+            long flags, List<Trigger> triggers, PropertySet properties) {
         super();
         this.kind = kind;
         this.label = label;
@@ -26,6 +28,7 @@ public class Category {
         if (base != null && base.kind != kind) {
             throw new ArenaException("Template kind inconsistent with its base template");
         }
+        this.flags = (flags != 0) ? flags : (base != null) ? base.flags : 0L;
         this.triggers = triggers;
         this.properties = properties;
         if (allTemplates.get(label) != null) {
@@ -44,6 +47,10 @@ public class Category {
 
     public Category getBase() {
         return base;
+    }
+    
+    public long getFlags() {
+        return flags;
     }
 
     public List<Trigger> getTriggers() {

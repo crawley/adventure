@@ -634,7 +634,12 @@ creatures:
             arg: a dead rat
 
 item_categories:
+  - label: portable
+    flags: MOVEABLE TAKEABLE
+    
   - label: food
+    base: portable
+    flags: MOVEABLE TAKEABLE EDIBLE
     properties:
       - prop: int calories = 10
     triggers:
@@ -646,6 +651,7 @@ item_categories:
           
   - label: cannedfood
     base: food
+    flags: MOVEABLE TAKEABLE OPENABLE EDIBLE
     triggers:
       - events: CONSUMED
         override: Y
@@ -660,6 +666,8 @@ item_categories:
             arg: EDIBLE
             
   - label: weapon
+    base: portable
+    flags: MOVEABLE TAKEABLE WIELDABLE
     properties:
       - prop: string damage =  ""
       - prop: boolean ammunition = N
@@ -667,6 +675,7 @@ item_categories:
       - prop: boolean heavy = N
       - prop: boolean light = N
       - prop: boolean loading = N
+      - prop: boolean martial = N
       - prop: string range = ""
       - prop: boolean reach = N
       - prop: boolean special = N
@@ -674,20 +683,34 @@ item_categories:
       - prop: boolean two-handed = N
       - prop: string versatile = ""
         
+  - label: wearable
+    base: portable
+    flags: MOVEABLE TAKEABLE WEARABLE
+      
   - label: armor
+    base: wearable
+ 
+  - label: clothing
+    base: wearable
+    
+  - label: fixture
+  
+  - label: furniture
+    flags: MOVEABLE
 
 items:
   - label: knapsack
     kind: CONTAINER
+    base: clothing
     name: your knapsack
     description: a nondescript grey canvas knapsack.
     location: porch
-    flags: WEARABLE MOVEABLE TAKEABLE LIGHT
     contents:
       - label: headlamp
         name: a head lamp
         abbrev: lamp
         description: a head mountable electric lamp.
+        base: portable
         flags: MOVEABLE TAKEABLE WEARABLE SWITCHABLE
         triggers:
           - events: WORN
@@ -705,7 +728,6 @@ items:
         base: food
         name: a vegemite sandwich
         description: The sandwich looks fresh
-        flags: MOVEABLE TAKEABLE EDIBLE
         triggers:
           - events: CONSUMED
             override: Y
@@ -721,12 +743,13 @@ items:
   
   - label: coatstand
     kind: CONTAINER
+    base: furniture
     name: a coat stand
     description: an old fashioned coat stand
     location: hallway#s
-    flags: MOVEABLE
     contents:
       - label: cap
+        base: clothing
         name: a red baseball cap
         flags: WEARABLE MOVEABLE TAKEABLE EDIBLE
         description: |
@@ -750,41 +773,42 @@ items:
           
   - label: kitchendrawer
     kind: CONTAINER
+    base: fixture
     name: a kichen drawer
     abbrev: drawer
     location: kitchen#n
     flags: OPENABLE
     contents:
       - label: kitchenknife
+        base: weapon
         name: a kitchen knife
         abbrev: knife
         description: a small kitchen knife with a wooden handle.
-        flags: MOVEABLE TAKEABLE
       - label: canopener
+        base: portable
         name: a can opener
         description: a rusty can opener
-        flags: MOVEABLE TAKEABLE
     
   - label: fireplace
+    base: fixture
     name: a fireplace
     description: | 
       a large stone fireplace.
       In the fireplace are the cold ashes from a fire.
     location: sitting#w
-    flags: 
         
   - label: sofa
+    base: furniture
     name: a sofa
     description: an sofa upholstered in green fabric.
     location: sitting
-    flags: MOVEABLE
         
   - label: doormat
+    base: furniture
     name: a doormat
     abbrev: mat
     description: an old doormat with the words 'Not Welcome' on it.
     location: porch
-    flags: MOVEABLE 
     triggers:
       - events: MOVED SEARCHED
         actions:
@@ -796,10 +820,10 @@ items:
             message: Under the doormat you see a key
               
   - label: doorkey
+    base: portable
     name: a shiny key
     abbrev: key
     location: porch
-    flags: TAKEABLE
     properties:
       - prop: boolean hidden = Y
     
@@ -813,19 +837,19 @@ items:
       - prop: boolean locked = Y
     
   - label: chestkey
+    base: portable
     name: a rusty iron key
     abbrev: key
     location: sitting
-    flags: MOVEABLE TAKEABLE
     
   - label: chair1
+    base: furniture
     name: an armchair
     abbrev: armchair
     description: | 
         an armchair upholstered in green fabric.
         There are rusty stains on the chair's seat, back and arms.
     location: sitting
-    flags: MOVEABLE 
     triggers:
       - events: MOVED SEARCHED
         actions:
@@ -833,22 +857,21 @@ items:
             onetime: Y
             message: |
               There is a lot of dust under the armchair.
-              Written in the dust are the words "He kiiled me!".
+              Written in the dust are the words "He kiiilled me!".
               A sudden draft scatters the dust.
 
   - label: chair2
+    base: furniture
     name: an armchair
     abbrev: armchair
     description: an armchair upholstered in green fabric.
     location: sitting
-    flags: MOVEABLE
     
   - label: catfood
     base: cannedfood
     name: a can of cat food
     abbrev: can
     description: a can of a budget brand of catfood
-    flags: MOVEABLE OPENABLE TAKEABLE EDIBLE
     location: pantry
     
   - label: tuna
@@ -858,7 +881,6 @@ items:
     description: |
       a can of tuna.
       The label says that the tuna is "dolphin friendly".
-    flags: MOVEABLE OPENABLE TAKEABLE EDIBLE
     location: pantry
     properties:
       - prop: int calories = 20
@@ -870,7 +892,6 @@ items:
     description: |
       a can of baked beans.
       It is only worth ... a can of beans.
-    flags: MOVEABLE OPENABLE TAKEABLE EDIBLE
     location: pantry
 
   - label: spam
@@ -880,7 +901,6 @@ items:
     description: |
       a can of SPAM(tm).
       The can's label shows a picture of a Viking chorus.
-    flags: MOVEABLE OPENABLE TAKEABLE EDIBLE
     location: pantry
 
   - label: spinach
@@ -890,7 +910,6 @@ items:
     description: |
        a can of premium grade spinach.
        The can's label shows a picture of a muscular sailor.
-    flags: MOVEABLE OPENABLE TAKEABLE EDIBLE
     location: pantry
     properties:
       - prop: int calories = 100
@@ -898,7 +917,6 @@ items:
   - label: machette
     name: a rusty machette
     base: weapon
-    flags: MOVEABLE TAKEABLE WIELDABLE
     location: inshed
     properties:
       - prop: boolean light = Y
@@ -908,26 +926,26 @@ items:
     name: a cutlass
     base: weapon
     description: an old but servicable cutlass
-    flags: MOVEABLE TAKEABLE WIELDABLE
     location: inshed
     properties:
       - prop: boolean finesse = Y
       - prop: boolean light = Y
+      - prop: boolean martial = Y
       - prop: string damage = 1d6
             
   - label: whetstone
+    base: portable
     name: a whetstone for sharpening tools
-    flags: MOVEABLE TAKEABLE
     location: inshed
     
   - label: sprayer
+    base: portable
     name: a hand operated garden sprayer
-    flags: MOVEABLE TAKEABLE
     location: inshed
     
   - label: facemask
+    base: clothing
     name: a mask that protects the mouth, nose and eyes
-    flags: MOVEABLE TAKEABLE WEARABLE
     location: inshed
 
 associations:
