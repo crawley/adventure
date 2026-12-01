@@ -486,7 +486,7 @@ exits:
       label: basementdoor
       name: the basement door
       abbrev: door
-      description: an plain door
+      description: a plain door
       flags: OPENABLE
     
   - from: basementstairs
