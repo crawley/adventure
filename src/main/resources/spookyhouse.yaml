@@ -81,11 +81,8 @@ locations:
             arg: |
               a tangled mass of briars up against the north side of the house.
               A small area has been cleared next to the back door.
-
     properties:
-      - name: blocked
-        type: boolean
-        initial: Y
+      - prop: boolean blocked = Y
         
   - label: gardenshed
     type: FRONT
@@ -380,9 +377,7 @@ exits:
             - verb: SET_DESCRIPTION
               arg: a path through the briars on the north side of the house.
       properties:
-        - name: blocked
-          type: boolean
-          initial: Y
+        - prop: boolean blocked = Y
       
   - from: housecorner-nw
     to: briarpatch
@@ -404,9 +399,7 @@ exits:
             - verb: SET_DESCRIPTION
               arg: a path through the briars on the north side of the house
       properties:
-        - name: blocked
-          type: boolean
-          initial: Y
+        - prop: boolean blocked = Y
  
   - from: porch
     to: hallway
