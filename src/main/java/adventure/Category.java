@@ -17,7 +17,7 @@ public class Category {
     private final List<Trigger> triggers;
     private final PropertySet properties;
 
-    private static Map<String, Category> allTemplates = new HashMap<>();
+    private static Map<String, Category> allCategory = new HashMap<>();
     
     public Category(Kind kind, String label, Category base, 
             long flags, List<Trigger> triggers, PropertySet properties) {
@@ -26,15 +26,15 @@ public class Category {
         this.label = label;
         this.base = base;
         if (base != null && base.kind != kind) {
-            throw new ArenaException("Template kind inconsistent with its base template");
+            throw new ArenaException("Category kind inconsistent with its base category");
         }
         this.flags = (flags != 0) ? flags : (base != null) ? base.flags : 0L;
         this.triggers = triggers;
         this.properties = properties;
-        if (allTemplates.get(label) != null) {
-            throw new ArenaException("Duplicate template name");
+        if (allCategory.get(label) != null) {
+            throw new ArenaException("Duplicate category name");
         }
-        allTemplates.put(label, this);
+        allCategory.put(label, this);
     }
 
     public Kind getKind() {
@@ -62,9 +62,9 @@ public class Category {
     }
     
     public static Category lookup(String label) {
-        Category template = allTemplates.get(label);
+        Category template = allCategory.get(label);
         if (template == null) {
-            throw new ArenaException("No template with label '" + label + "'");
+            throw new ArenaException("No category with label '" + label + "'");
         } else {
             return template;
         }
