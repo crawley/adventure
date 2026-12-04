@@ -8,10 +8,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.apache.commons.text.StringTokenizer;
+import org.apache.commons.text.matcher.StringMatcher;
 import org.apache.commons.text.matcher.StringMatcherFactory;
 import org.yaml.snakeyaml.Yaml;
 
@@ -258,7 +261,7 @@ public class Arena {
 	                getInteger(speciesData, "wis"),
 	                getInteger(speciesData, "int"),
                     getInteger(speciesData, "con"),
-                    getDouble(speciesData, "cr"),
+                    getFloat(speciesData, "cr"),
 	                Dice.valueOf(getString(speciesData, "damage")),
 	                getInteger(speciesData, "attack"),
 	                getInteger(speciesData, "ac"),
@@ -347,9 +350,9 @@ public class Arena {
                             getOptInteger(propData, "min", Integer.MIN_VALUE), 
                             getOptInteger(propData, "max", Integer.MAX_VALUE));
                     case "float" -> new FloatProperty(name, 
-                            getDouble(propData, "initial"), 
-                            getOptDouble(propData, "min", Float.MIN_VALUE), 
-                            getOptDouble(propData, "max", Float.MAX_VALUE));
+                            getFloat(propData, "initial"), 
+                            getOptFloat(propData, "min", Float.MIN_VALUE), 
+                            getOptFloat(propData, "max", Float.MAX_VALUE));
                     default ->
                     throw new ArenaException(
                             "property type '" + type + "' not recognized");
@@ -363,13 +366,71 @@ public class Arena {
         return props;
     }
 
-    private static Property parseProperty(String propString) {
+    /**
+     * Parse a property specification string of the form:
+     * <code>
+     *    <type> <name>
+     * or 
+     *    <type> <name> = <init>
+     * </code>
+     * where <code><type></code> is the property type with optional bounds,
+     * <code><name></code> is the property name, and 
+     * <code><init></code> is the property's initial value depending on the 
+     * type.  The syntax for bounds is of the form:
+     * <code>
+     *    <type-name>[<number>]
+     *    <type-name>[<number>,<number>]
+     * or 
+     *    <type-name>[,<number>]
+     * </code>
+     * and <code><number></code> is an integer or float value depending on 
+     * the type that denotes the lower or upper bound.
+     * 
+     * @param propString 
+     * 
+     * @return a Property instance.
+     */
+    public static Property parseProperty(String propString) {
+        
+        /**
+         * Matcher that matches a sequence of characters, each of which is
+         * present in the <code>chars</code> character set.
+         */
+        class MultiCharMatcher implements StringMatcher {
+            
+            private final char[] chars;
+
+            public MultiCharMatcher(char ... chars) {
+                this.chars = chars;
+            }
+
+            @Override
+            public int isMatch(char[] buffer, int start, int bufferStart, int bufferEnd) {
+                int i;
+                for (i = start; i < bufferEnd; i++) {
+                    boolean found = false;
+                    for (char ch: chars) {
+                        if (ch == buffer[i]) {
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found) {
+                        break;
+                    }
+                }
+                return i - start;
+            }
+        }
+        
         StringTokenizer st = new StringTokenizer(propString, 
-                StringMatcherFactory.INSTANCE.charSetMatcher(
-                        '\n', '\r', '\t', ' '),
+                new MultiCharMatcher('\n', '\r', '\t', ' '),
                 StringMatcherFactory.INSTANCE.quoteMatcher());
+        st.setEmptyTokenAsNull(false);
+        st.setIgnoreEmptyTokens(false);
+        
         String type = st.nextToken();
-        String name = st.next();
+        String name = st.nextToken();
         if (type == null || name == null) {
             throw new ArenaException(
                     "expected <type> <name> in property spec '" 
@@ -379,7 +440,19 @@ public class Arena {
         String eq = st.nextToken();
         if (eq != null) {
             if (eq.equals("=")) {
+                if (!st.hasNext()) {
+                    throw new ArenaException(
+                            "expected <init> value after '=' in property spec '" 
+                                    + propString + "'");
+                }
                 init = st.nextToken();
+                if (st.hasNext()) {
+                    throw new ArenaException(
+                            "unexpected token(s) after '"
+                                    + init + "' in property spec '" 
+                                    + propString + "'");
+                }
+                
             } else {
                 throw new ArenaException(
                         "expected '=' after <name> in property spec '" 
@@ -387,14 +460,61 @@ public class Arena {
             }
         }
         
-        Property prop = switch (type) {
-        case "boolean" -> new BooleanProperty(name, parseBoolean(name, init));
-        case "string" -> new StringProperty(name, init);
-        case "int" -> new IntegerProperty(name, parseInteger(name, init));
-        case "float" -> new FloatProperty(name, parseDouble(name, init));
-        default ->
-        throw new ArenaException(
-                "property type '" + type + "' not recognized");
+        Pattern typePattern = 
+                Pattern.compile("^([a-z]+)\\[([0-9.-]+)?(,[0-9.-]+)?\\]$");
+        Matcher matcher = typePattern.matcher(type);
+        String minString = null;
+        String maxString = null;
+        if (matcher.matches()) {
+            type = matcher.group(1);
+            minString = matcher.group(2);
+            maxString = matcher.group(3);
+            if (maxString != null) {
+                maxString = maxString.substring(1);
+            }
+        }
+        
+        Property prop;
+        switch (type) {
+        case "boolean":
+            if (minString != null || maxString != null) {
+                throw new ArenaException(
+                        "bounds not allowed in 'boolean' property spec '" 
+                                + propString + "'");
+            }
+            boolean initBoolean = (init == null) ? false : 
+                parseBoolean(name, init);
+            prop = new BooleanProperty(name, initBoolean);
+            break;
+        case "string": 
+            if (minString != null || maxString != null) {
+                throw new ArenaException(
+                        "bounds not allowed in 'string' property spec '" 
+                                + propString + "'");
+            }
+            prop = new StringProperty(name, init);
+            break;
+        case "int":
+            int minInt = (minString == null) ? Integer.MIN_VALUE :
+                parseInteger("min", minString);
+            int maxInt = (maxString == null) ? Integer.MAX_VALUE :
+                parseInteger("max", maxString);
+            int initInt = (init == null) ? 0 : parseInteger(name, init);
+            prop = new IntegerProperty(name, initInt, 
+                    minInt, maxInt);
+            break;
+        case "float":
+            double minDouble = (minString == null) ? Double.MIN_VALUE :
+                parseFloat("min", minString);
+            double maxDouble = (maxString == null) ? Double.MAX_VALUE :
+                parseFloat("max", maxString);
+            double initDouble = (init == null) ? 0.0 : parseFloat(name, init);
+            prop = new FloatProperty(name, initDouble,
+                    minDouble, maxDouble);
+            break;
+        default:
+            throw new ArenaException(
+                    "property type '" + type + "' not recognized");
         };
         return prop;
     }
@@ -459,14 +579,14 @@ public class Arena {
             if (optional) {
                 return null;
             } else {
-                throw new ArenaException("Missing '" + tag + "' attribute");
+                throw new ArenaException("missing '" + tag + "' attribute");
             }
         } else if (obj instanceof String) {
             return ((String) obj).trim();
         } else if (obj instanceof Number) {
             return obj.toString();
         } else {
-            throw new ArenaException("Expected '" + tag 
+            throw new ArenaException("expected '" + tag 
                     + "' to be a simple attribute (not a " 
                     + obj.getClass() + ")");
         }
@@ -492,7 +612,7 @@ public class Arena {
         case "N", "NO", "FALSE", "0": return false;
         default:
             throw new ArenaException(
-                    "Expected a boolean for '" + tag + "'");
+                    "expected a boolean for '" + tag + "'");
         }
     }
     
@@ -505,7 +625,7 @@ public class Arena {
             return Integer.parseInt(value);
         } catch (NumberFormatException ex) {
             throw new ArenaException(
-                    "Expected an integer for '" + tag + "'", ex);
+                    "expected an integer for '" + tag + "'", ex);
         }
     }
     
@@ -519,26 +639,26 @@ public class Arena {
         } 
     }
     
-    private static double getDouble(Map<String, Object> data, String tag) {
-        return parseDouble(tag, getString(data, tag));
+    private static double getFloat(Map<String, Object> data, String tag) {
+        return parseFloat(tag, getString(data, tag));
     }
 
-    private static double parseDouble(String tag, String value) {
+    private static double parseFloat(String tag, String value) {
         try {
             return Double.parseDouble(value);
         } catch (NumberFormatException ex) {
             throw new ArenaException(
-                    "Expected a double for '" + tag + "'", ex);
+                    "expected a double for '" + tag + "'", ex);
         }
     }
     
-    private static double getOptDouble(Map<String, Object> data, 
+    private static double getOptFloat(Map<String, Object> data, 
             String tag, double defaultValue) {
         String value = getOptString(data, tag);
         if (value == null) {
             return defaultValue;
         } 
-        return parseDouble(tag, value);
+        return parseFloat(tag, value);
     }
     
     @SuppressWarnings("unchecked")
@@ -550,7 +670,7 @@ public class Arena {
                 Map<String, Object> triggerData = (Map<String, Object>) obj;
                 List<Event> events = parseEvents(getString(triggerData, "events"));
                 if (events.isEmpty()) {
-                    throw new ArenaException("A trigger must some events");
+                    throw new ArenaException("a trigger must include some events");
                 }
                 List<Triggered> actions = parseActions(
                         (List<Object>) triggerData.get("actions"));
@@ -604,7 +724,7 @@ public class Arena {
                 }
                 if (flag == null) {
                     throw new ArenaException(
-                            "Unknown " + kind + " flag '" + word + "'");
+                            "unknown " + kind + " flag '" + word + "'");
                 }
                 flags |= flag.flag();
             }

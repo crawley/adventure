@@ -497,11 +497,7 @@ exits:
 actor_categories:
   - label: creature
     properties:
-      - name: hunger
-        type: int
-        initial: 50
-        min: -50
-        max: 100
+      - prop: int[-50,100] hunger = 50
     triggers:
       - events: TICK
         actions:
