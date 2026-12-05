@@ -665,8 +665,9 @@ item_categories:
     base: portable
     flags: MOVEABLE TAKEABLE WIELDABLE
     properties:
-      - prop: string damage =  ""
+      - prop: string damage = ""
       - prop: boolean ammunition = N
+      - prop: boolean edged = Y
       - prop: boolean finesse = N
       - prop: boolean heavy = N
       - prop: boolean light = N
@@ -916,7 +917,15 @@ items:
     location: inshed
     properties:
       - prop: boolean light = Y
-      - prop: string damage = 1d4
+      - prop: string damage = "1d4 - 1"
+    triggers:
+      - events: SHARPENED
+        actions:
+          - verb: SET_PROPERTY
+            arg: damage
+            arg2: 1d4
+          - verb: MESSAGE
+            message: The machette now seems more deadly.
           
   - label: cutlass
     name: a cutlass
@@ -927,12 +936,22 @@ items:
       - prop: boolean finesse = Y
       - prop: boolean light = Y
       - prop: boolean martial = Y
-      - prop: string damage = 1d6
+      - prop: string damage = "1d6 - 1"
+    triggers:
+      - events: SHARPENED
+        actions:
+          - verb: SET_PROPERTY
+            arg: damage
+            arg2: 1d6
+          - verb: MESSAGE
+            message: The cutlass now seems more deadly.
             
   - label: whetstone
     base: portable
     name: a whetstone for sharpening tools
     location: inshed
+    properties:
+      - prop: boolean sharpener = Y
     
   - label: sprayer
     base: portable

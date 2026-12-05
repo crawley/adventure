@@ -105,8 +105,7 @@ public class Location extends Entity {
     }
     
     public boolean isBlocked() {
-        Property prop = this.properties.lookup("blocked");
-        return prop != null && prop.isTrue();
+        return properties.isTrue("blocked");
     }
     
     public void setBlocked(boolean blocked) {

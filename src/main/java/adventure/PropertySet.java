@@ -31,4 +31,26 @@ public class PropertySet {
     public Set<String> keys() {
         return props.keySet();
     }
+
+    /**
+     * Test if property is defined AND true (according to Property.isTrue()).
+     * 
+     * @param name the property name
+     * @return true if property is defined AND true.
+     */
+    public boolean isTrue(String name) {
+        Property prop = lookup(name);
+        return prop != null && prop.isTrue();
+    }
+    
+    /**
+     * Test if property is defined AND false (according to Property.isTrue()).
+     * 
+     * @param name the property name
+     * @return true if property is defined AND false.
+     */
+    public boolean isFalse(String name) {
+        Property prop = lookup(name);
+        return prop != null && !prop.isTrue();
+    }
 }

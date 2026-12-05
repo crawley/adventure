@@ -72,24 +72,22 @@ public class Item extends Entity {
     }
     
     public boolean isHidden() {
-        Property prop = this.properties.lookup("hidden");
-        return prop != null && prop.isTrue();
+        return properties.isTrue("hidden");
     }
     
     public void setHidden(boolean hidden) {
-        Property prop = this.properties.lookup("hidden");
+        Property prop = properties.lookup("hidden");
         if (prop != null) {
             ((BooleanProperty) prop).setValue(hidden);
         }
     }
     
     public boolean isBlocked() {
-        Property prop = this.properties.lookup("blocked");
-        return prop != null && prop.isTrue();
+        return properties.isTrue("blocked");
     }
     
     public void setBlocked(boolean blocked) {
-        Property prop = this.properties.lookup("blocked");
+        Property prop = properties.lookup("blocked");
         if (prop != null) {
             ((BooleanProperty) prop).setValue(blocked);
         }
@@ -100,12 +98,11 @@ public class Item extends Entity {
     }
     
     public boolean isLocked() {
-        Property prop = this.properties.lookup("locked");
-        return prop != null && prop.isTrue();
+        return properties.isTrue("locked");
     }
     
     public void setLocked(boolean locked) {
-        Property prop = this.properties.lookup("locked");
+        Property prop = properties.lookup("locked");
         if (prop != null) {
             ((BooleanProperty) prop).setValue(locked);
         }
@@ -116,17 +113,15 @@ public class Item extends Entity {
     }
 
     public boolean isOpen() {
-        Property prop = this.properties.lookup("open");
-        return prop != null && prop.isTrue();
+        return properties.isTrue("open");
     }
     
     public boolean isClosed() {
-        Property prop = this.properties.lookup("open");
-        return prop != null && !prop.isTrue();
+        return properties.isFalse("open");
     }
     
     public void setOpen(boolean open) {
-        Property prop = this.properties.lookup("open");
+        Property prop = properties.lookup("open");
         if (prop != null) {
             ((BooleanProperty) prop).setValue(open);
         }
@@ -137,11 +132,11 @@ public class Item extends Entity {
     }
 
     public boolean isOn() {
-        return this.properties.lookup("on").isTrue();
+        return properties.isTrue("on");
     }
     
     public void setOn(boolean on) {
-        ((BooleanProperty) this.properties.lookup("on")).setValue(on);
+        ((BooleanProperty) properties.lookup("on")).setValue(on);
     }
     
     public boolean hasStateFlags() {
@@ -245,6 +240,17 @@ public class Item extends Entity {
         } else {
             setBlocked(false);
             return new ActionResult(Outcome.SUCCESS, 2);
+        }
+    }
+    
+    public ActionResult sharpenWith(Item tool) {
+        if (!properties.isTrue("edged")) {
+            return new ActionResult(Outcome.NOT_APPLICABLE);
+        } else if (!tool.properties.isTrue("sharpener")) {
+            return new ActionResult(Outcome.NOT_POSSIBLE, 
+                    "the " + tool.getAbbrev() + " is not a sharpener");
+        } else {
+            return new ActionResult(Outcome.SUCCESS, 3);
         }
     }
 
