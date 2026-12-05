@@ -945,10 +945,22 @@ items:
             arg2: 1d6
           - verb: MESSAGE
             message: The cutlass now seems more deadly.
-            
+  
+  - label: baseballbat
+    name: a baseball bat
+    abbrev: bat
+    base: weapon
+    description: a baseball bat
+    location: inshed
+    properties:
+      - prop: boolean light = Y
+      - prop: string damage = 1d4
+      - prop: boolean edged = N
+                    
   - label: whetstone
     base: portable
-    name: a whetstone for sharpening tools
+    name: a whetstone
+    description: a whetstone for sharpening edged tools and weapons
     location: inshed
     properties:
       - prop: boolean sharpener = Y
