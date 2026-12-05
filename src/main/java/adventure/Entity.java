@@ -230,6 +230,17 @@ public abstract class Entity {
     public Category getBase() {
         return base;
     }
+    
+    public boolean inCategory(String name) {
+        Category category = this.base;
+        while (category != null) {
+            if (category.getLabel().equals(name)) {
+                return true;
+            }
+            category = category.getBase();
+        }
+        return false;
+    }
 
     public List<Trigger> getTriggers() {
         return triggers;

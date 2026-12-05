@@ -690,7 +690,7 @@ item_categories:
       - prop: boolean stealthy = N
       - prop: string type = ""
       - prop: int min_strength = 0
-      - prop: int ac_base = 0
+      - prop: int ac = 0
  
   - label: clothing
     base: wearable
@@ -968,7 +968,7 @@ items:
     abbrev: armor
     location: inshed
     properties:
-      - prop: int base_ac = 11
+      - prop: int ac = 11
       - prop: string type = light
       
   - label: shield
@@ -977,7 +977,7 @@ items:
     abbrev: armor
     location: inshed
     properties:
-      - prop: int base_ac = 2
+      - prop: int ac = 2
       - prop: string type = shield
                     
   - label: whetstone

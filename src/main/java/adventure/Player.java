@@ -2,6 +2,7 @@ package adventure;
 
 import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.List;
 
 import adventure.StatsBlock.Stat;
 
@@ -109,6 +110,47 @@ public class Player extends Person {
         } else {
             return 0;
         }
+    }
+    
+    @Override
+    public int getArmorClass() {
+        List<Item> armorWorn = getItemsWorn().stream()
+                .filter(i -> i.inCategory("armor"))
+                .toList();
+        Item mainArmor = null;
+        Item shield = null;
+        int bonus = 0;
+        for (Item armor: armorWorn) {
+            Property prop = armor.getProperty("type");
+            switch(prop.stringValue()) {
+            case "shield":
+                shield = armor;
+                break;
+            case "light":
+                mainArmor = armor;
+                bonus = getStats().getModifier(StatsBlock.Stat.DEX);
+                break;
+            case "medium":
+                mainArmor = armor;
+                bonus = Math.min(2, getStats().getModifier(StatsBlock.Stat.DEX));
+                break;
+            case "heavy":
+                mainArmor = armor;
+                break;
+            default:
+            }
+        }
+        int baseAC;
+        int shieldAC = 0;
+        if (mainArmor != null) {
+            baseAC = mainArmor.properties.lookup("ac").intValue();
+        } else {
+            baseAC = super.getArmorClass();
+        }
+        if (shield != null) {
+            shieldAC = shield.properties.lookup("ac").intValue();
+        } 
+        return baseAC + bonus + shieldAC;
     }
 
     public static Player generate(
