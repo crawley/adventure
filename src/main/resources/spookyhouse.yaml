@@ -686,6 +686,11 @@ item_categories:
       
   - label: armor
     base: wearable
+    properties:
+      - prop: boolean stealthy = N
+      - prop: string type = ""
+      - prop: int min_strength = 0
+      - prop: int ac_base = 0
  
   - label: clothing
     base: wearable
@@ -956,6 +961,24 @@ items:
       - prop: boolean light = Y
       - prop: string damage = 1d4
       - prop: boolean edged = N
+      
+  - label: leatherarmor
+    name: a suit of leather armor
+    base: armor
+    abbrev: armor
+    location: inshed
+    properties:
+      - prop: int base_ac = 11
+      - prop: string type = light
+      
+  - label: shield
+    name: a small shield
+    base: armor
+    abbrev: armor
+    location: inshed
+    properties:
+      - prop: int base_ac = 2
+      - prop: string type = shield
                     
   - label: whetstone
     base: portable
