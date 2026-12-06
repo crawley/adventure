@@ -21,17 +21,82 @@ public class Person extends Actor {
 	}
 
 	public ActionResult wearItem(Item item) {
-	    if (item.isWearable()) {
-	        if (itemsWorn.contains(item)) {
-	            return new ActionResult(Outcome.ALREADY_DONE);
-	        } else {
-	            itemsWorn.add(item);
-	            return new ActionResult(Outcome.SUCCESS, 3);
-	        }
-	    } else {
+	    if (!item.isWearable()) {
 	        return new ActionResult(Outcome.NOT_APPLICABLE);
 	    }
+	    if (itemsWorn.contains(item)) {
+	        return new ActionResult(Outcome.ALREADY_DONE);
+	    }
+	    if (item.inCategory("armor")) {
+	        String type = item.properties.lookup("type").stringValue();
+	        int minStrength = item.properties.lookup("min_strength").intValue();
+	        Item[] armor = getArmorAndShield();
+	        if (type.equals("shield")) {
+	            if (armor[1] != null) {
+	                return new ActionResult(Outcome.NOT_POSSIBLE,
+	                        "already wearing a shield");
+	            }
+	        } else {
+	            if (armor[0] != null) {
+	                return new ActionResult(Outcome.NOT_POSSIBLE,
+	                        "already wearing some armor");
+	            }
+	        }
+	        if (minStrength > getStats().getStrength()) {
+	            return new ActionResult(Outcome.NOT_POSSIBLE,
+	                    "not strong enough to wear this armor");
+	        }
+	    }
+	    itemsWorn.add(item);
+	    // Adjust time taken for armor.
+	    return new ActionResult(Outcome.SUCCESS, 3);
 	}
+	
+    @Override
+    public int getArmorClass() {
+        Item[] armor = getArmorAndShield();
+        Item mainArmor = armor[0];
+        Item shield = armor[1];
+        int bonus = 0;
+        int baseAC;
+        int shieldAC = 0;
+        if (mainArmor != null) {
+            Property prop = mainArmor.getProperty("type");
+            switch(prop.stringValue()) {
+            case "light":
+                bonus = getStats().getModifier(StatsBlock.Stat.DEX);
+                break;
+            case "medium":
+                bonus = Math.min(2, getStats().getModifier(StatsBlock.Stat.DEX));
+            }
+            baseAC = mainArmor.properties.lookup("ac").intValue();
+        } else {
+            baseAC = super.getArmorClass();
+        }
+        if (shield != null) {
+            shieldAC = shield.properties.lookup("ac").intValue();
+        } 
+        return baseAC + bonus + shieldAC;
+    }
+
+    private Item[] getArmorAndShield() {
+        Item mainArmor = null;
+        Item shield = null;
+        for (Item armor: getItemsWorn()) {
+            if (armor.inCategory("armor")) {
+                Property prop = armor.getProperty("type");
+                switch(prop.stringValue()) {
+                case "shield":
+                    shield = armor;
+                    break;
+                case "light": case "medium": case "heavy":
+                    mainArmor = armor;
+                    break;
+                }
+            }
+        }
+        return new Item[] {mainArmor, shield};
+    }
 
     public ActionResult unwearItem(Item item) {
         if (itemsInHand.size() >= NOS_HANDS) {
@@ -41,6 +106,7 @@ public class Person extends Actor {
             itemsInHand.add(item);
             item.trigger(Event.TAKEN);
         }
+        // Adjust time taken for armor.
         return new ActionResult(Outcome.SUCCESS, 2); 
     }
 

@@ -22,6 +22,18 @@ locations:
       - direction: w
         description: |
           the road runs off into the distance.
+          
+  - label: townsquare
+    type: PATH
+    name: the town square
+    description: the town square of Kanmantoo
+    
+  - label: shop
+    type: ROOM
+    name: the general store
+    description: |
+      the Kanmantoo Emporium.
+      The store sells general supplies, mining supplies and adventuring equipment.
 
   - label: path
     type: PATH
@@ -290,6 +302,18 @@ locations:
         description: the north wall of the basement.
     
 exits:
+    
+  - from: townsquare
+    to: road
+    type: PATH
+    forwards: e
+    backwards: w
+    
+  - from: townsquare
+    to: shop
+    type: PATH
+    forwards: n
+    backwards: w
 
   - from: road
     to: path
@@ -974,7 +998,7 @@ items:
   - label: shield
     name: a small shield
     base: armor
-    abbrev: armor
+    abbrev: shield
     location: inshed
     properties:
       - prop: int ac = 2
@@ -997,6 +1021,35 @@ items:
     base: clothing
     name: a mask that protects the mouth, nose and eyes
     location: inshed
+    
+  - label: armor2
+    name: a suit of leather armor
+    base: armor
+    abbrev: armor
+    location: shop
+    properties:
+      - prop: int ac = 11
+      - prop: string type = light
+        
+  - label: shield2
+    name: a round wooden shield
+    base: armor
+    abbrev: shield
+    location: shop
+    properties:
+      - prop: int ac = 2
+      - prop: string type = shield
+
+  - label: armor3
+    name: a suit of armor
+    description: a full suit of plate mail
+    base: armor
+    location: shop
+    properties:
+      - prop: int ac = 18
+      - prop: int min_strength = 15
+      - prop: string type = heavy
+      - prop: boolean stealthy = N
 
 associations:
   - relation: HAS_KEY
