@@ -3,6 +3,7 @@ package adventure;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +23,7 @@ import adventure.Category.Kind;
 import adventure.Entity.FlagDescriptor;
 import adventure.Exit.ExitType;
 import adventure.Location.LocationType;
+import adventure.Person.Skill;
 import adventure.Trigger.Event;
 import adventure.Triggered.Verb;
 
@@ -108,14 +110,15 @@ public class Arena {
 	
 	public Entity makeActor(String label, String kind, String location, 
 	        String name, String abbrev, String description, Category base,
-	        List<Trigger> triggers, PropertySet props, Species species) { 
+	        List<Trigger> triggers, PropertySet props, Species species, 
+	        List<Skill> skills) { 
 	    Location loc = parseLocation(location);
 	    Actor.Kind actorKind = Actor.Kind.valueOf(kind);
 	    Stats stats = species.getStatsBlock().toStats(); 
 	    Actor actor = switch (actorKind) {
 	    case PLAYER, NPC -> new Person(
 	            actorKind, label, name, abbrev, description, 0L, loc, 
-	            base, triggers, props, stats);
+	            base, triggers, props, stats, skills);
 	    case PET -> new Pet(
 	            actorKind, label, name, abbrev, description, 0L, loc, 
 	            base, triggers, props, stats);
@@ -276,6 +279,7 @@ public class Arena {
 	        List<Trigger> triggers = parseTriggers(creatureData);
 	        PropertySet props = parseProperties(creatureData);
 	        Category base = parseBaseReference(creatureData);
+	        List<Skill> skills = parseSkills(creatureData);
             Species species = arena.allSpecies.get(getString(creatureData, "species"));
 	        arena.makeActor(
 	                getString(creatureData, "label"), 
@@ -287,7 +291,8 @@ public class Arena {
                     base,
 	                triggers,
 	                props,
-	                species);
+	                species,
+	                skills);
 	    }
 	    
 	    List<Object> associationData = (List<Object>) loaded.get("associations");
@@ -301,6 +306,17 @@ public class Arena {
 	    
 		return arena;
 	}
+
+    private static List<Skill> parseSkills(Map<String, Object> creatureData) {
+        String skillsStr = (String) getOptString(creatureData, "skills");
+        if (skillsStr == null) {
+            return Collections.emptyList();
+        } else {
+            return Arrays.stream(skillsStr.split(" "))
+                    .map(s -> Skill.valueOf(s))
+                    .toList();
+        }
+    }
 
     @SuppressWarnings("unchecked")
     private static void parseCategories(Map<String, Object> data, 

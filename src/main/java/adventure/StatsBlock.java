@@ -1,13 +1,13 @@
 package adventure;
 
 public class StatsBlock {
-    public enum Stat {
+    public enum Ability {
         STR("strength"), DEX("dexterity"), CHA("charisma"),
         WIS("wisdom"), INT("intelligence"), CON("constitution");
         
         private final String name;
         
-        Stat(String name) {
+        Ability(String name) {
             this.name = name;
         }
 
@@ -38,38 +38,38 @@ public class StatsBlock {
     }
 
     public int getStrength() {
-        return getCoreStat(Stat.STR);
+        return getCoreStat(Ability.STR);
     }
 
     public int getDexterity() {
-        return getCoreStat(Stat.DEX);
+        return getCoreStat(Ability.DEX);
     }
 
     public int getCharisma() {
-        return getCoreStat(Stat.CHA);
+        return getCoreStat(Ability.CHA);
     }
 
     public int getWisdom() {
-        return getCoreStat(Stat.WIS);
+        return getCoreStat(Ability.WIS);
     }
 
     public int getIntelligence() {
-        return getCoreStat(Stat.INT);
+        return getCoreStat(Ability.INT);
     }
 
     public int getConstitution() {
-        return getCoreStat(Stat.CON);
+        return getCoreStat(Ability.CON);
     }
     
-    public int getCoreStat(Stat stat) {
+    public int getCoreStat(Ability stat) {
         return coreStats[stat.ordinal()];
     }
     
-    public int getModifier(Stat stat) {
+    public int getModifier(Ability stat) {
         return modifier(getCoreStat(stat));
     }
 
-    public void setCoreStat(Stat stat, int newValue) {
+    public void setCoreStat(Ability stat, int newValue) {
         coreStats[stat.ordinal()] = newValue;
     }
     

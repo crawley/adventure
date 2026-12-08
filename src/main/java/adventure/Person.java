@@ -1,7 +1,15 @@
 package adventure;
 
+import static adventure.StatsBlock.Ability.CHA;
+import static adventure.StatsBlock.Ability.DEX;
+import static adventure.StatsBlock.Ability.INT;
+import static adventure.StatsBlock.Ability.STR;
+import static adventure.StatsBlock.Ability.WIS;
+
+import java.util.EnumSet;
 import java.util.List;
 
+import adventure.StatsBlock.Ability;
 import adventure.Trigger.Event;
 import adventure.actions.ActionResult;
 import adventure.actions.ActionResult.Outcome;
@@ -9,15 +17,41 @@ import adventure.actions.Grammar;
 
 public class Person extends Actor {
     
+    public enum Skill {
+        Athletics(STR), 
+        Acrobatics(DEX), SleightOfHand(DEX), Stealth(DEX),
+        Arcana(INT), History(INT), Investigations(INT), Nature(INT), Religion(INT),
+        AnimalHandling(WIS), Insight(WIS), Medicine(WIS), Perception(WIS), Survival(WIS),
+        Deception(CHA), Intimidation(CHA), Performance(CHA), Persuasion(CHA);
+        
+        private final Ability ability;
+        
+        Skill(Ability ability) {
+            this.ability = ability;
+        }
+        
+        public Ability getAbility() {
+            return ability;
+        }
+    }
+    
     private final List<Item> itemsInHand = new EntityList<Item>("in hand");
     private final List<Item> itemsWorn = new EntityList<Item>("worn");
+    private final EnumSet<Skill> skills;
     private final int NOS_HANDS = 2;
         
 	public Person(Kind kind, String label, String name, String abbrev,
 	        String description, long flags, Location location, Category base,
-	        List<Trigger> triggers, PropertySet properties, Stats stats) {
+	        List<Trigger> triggers, PropertySet properties, Stats stats,
+	        List<Skill> skills) {
 		super(kind, label, name, abbrev, description, flags, location, 
 		        base, triggers, properties, stats);
+		this.skills = (skills.isEmpty()) ? 
+		        EnumSet.noneOf(Skill.class) : EnumSet.copyOf(skills);
+	}
+	
+	public EnumSet<Skill> getSkills() {
+	    return skills;
 	}
 
 	public ActionResult wearItem(Item item) {
@@ -64,10 +98,10 @@ public class Person extends Actor {
             Property prop = mainArmor.getProperty("type");
             switch(prop.stringValue()) {
             case "light":
-                bonus = getStats().getModifier(StatsBlock.Stat.DEX);
+                bonus = getStats().getModifier(StatsBlock.Ability.DEX);
                 break;
             case "medium":
-                bonus = Math.min(2, getStats().getModifier(StatsBlock.Stat.DEX));
+                bonus = Math.min(2, getStats().getModifier(StatsBlock.Ability.DEX));
             }
             baseAC = mainArmor.properties.lookup("ac").intValue();
         } else {

@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import adventure.StatsBlock.Stat;
+import adventure.StatsBlock.Ability;
 import adventure.Trigger.Event;
 import adventure.actions.ActionResult;
 import adventure.actions.ActionResult.Outcome;
@@ -225,7 +225,7 @@ public abstract class Actor extends Entity {
             boolean miss = attack == 1;
             attack += attack + getAttackBonus();
             attack += getProficiency(weapon);
-            attack += stats.getModifier(Stat.STR);
+            attack += stats.getModifier(Ability.STR);
             boolean hit = critHit || 
                     (!miss && attack >= creature.getArmorClass());
             if (hit) {
