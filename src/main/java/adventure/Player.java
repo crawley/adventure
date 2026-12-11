@@ -1,9 +1,14 @@
 package adventure;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 import adventure.StatsBlock.Ability;
 
@@ -35,33 +40,92 @@ public class Player extends Person {
         raceStats.put(Race.Tiefling, new int[] {0, 0, 2, 0, 1, 0});
     }
     
-    private static EnumMap<Klass, Ability[]> classChoices =
+    private static EnumMap<Klass, Ability[]> classAbilities =
             new EnumMap<>(Klass.class);
     
-    // Based on the Quick Build advice (choosing one of the alternatives).
+    // These are the abilities to prioritize for each class based
+    // on the Quick Build advice (choosing one of the alternatives).
     static {
-        classChoices.put(Klass.Barbarian, 
+        classAbilities.put(Klass.Barbarian, 
                 new Ability[] {Ability.STR, Ability.CON});
-        classChoices.put(Klass.Bard, 
+        classAbilities.put(Klass.Bard, 
                 new Ability[] {Ability.CHA, Ability.DEX});
-        classChoices.put(Klass.Cleric, 
+        classAbilities.put(Klass.Cleric, 
                 new Ability[] {Ability.WIS, Ability.STR, Ability.CON});
-        classChoices.put(Klass.Fighter, 
+        classAbilities.put(Klass.Fighter, 
                 new Ability[] {Ability.STR, Ability.CON, Ability.DEX});
-        classChoices.put(Klass.Monk, 
+        classAbilities.put(Klass.Monk, 
                 new Ability[] {Ability.DEX, Ability.WIS});
-        classChoices.put(Klass.Paladin, 
+        classAbilities.put(Klass.Paladin, 
                 new Ability[] {Ability.STR, Ability.CHA});
-        classChoices.put(Klass.Ranger, 
+        classAbilities.put(Klass.Ranger, 
                 new Ability[] {Ability.DEX, Ability.WIS});
-        classChoices.put(Klass.Rogue, 
+        classAbilities.put(Klass.Rogue, 
                 new Ability[] {Ability.DEX, Ability.WIS});
-        classChoices.put(Klass.Sorcerer, 
+        classAbilities.put(Klass.Sorcerer, 
                 new Ability[] {Ability.CHA, Ability.CON});
-        classChoices.put(Klass.Warlock, 
+        classAbilities.put(Klass.Warlock, 
                 new Ability[] {Ability.CHA, Ability.CON});
-        classChoices.put(Klass.Wizard, 
+        classAbilities.put(Klass.Wizard, 
                 new Ability[] {Ability.INT, Ability.CON});
+    }
+    
+    private record ClassSkillData(
+            EnumSet<Skill> skills,
+            int nosSkills) {
+        private ClassSkillData(int nosSkills, Skill skill, Skill ...skills) {
+            this(EnumSet.of(skill, skills), nosSkills);
+        }
+    }
+    
+    private static EnumMap<Klass, ClassSkillData> classSkills =
+            new EnumMap<>(Klass.class);
+    
+    // The following are the allowed skills for each class and 
+    // the number that can be chosen in each case.
+    static {
+        classSkills.put(Klass.Barbarian, 
+                new ClassSkillData(2, Skill.AnimalHandling, Skill.Athletics,
+                        Skill.Intimidation, Skill.Nature, 
+                        Skill.Perception, Skill.Survival));
+        classSkills.put(Klass.Bard, 
+                new ClassSkillData(3, Skill.values()[0], Skill.values()));
+        classSkills.put(Klass.Cleric, 
+                new ClassSkillData(2, Skill.History, Skill.Insight,
+                        Skill.Medicine, Skill.Persuasion, Skill.Religion));
+        classSkills.put(Klass.Fighter, 
+                new ClassSkillData(2, Skill.Acrobatics, Skill.AnimalHandling, 
+                        Skill.Athletics, Skill.History, Skill.Insight, 
+                        Skill.Intimidation, Skill.Perception, Skill.Survival));
+        classSkills.put(Klass.Monk, 
+                new ClassSkillData(2, Skill.Acrobatics, Skill.Athletics,
+                        Skill.History, Skill.Insight, Skill.Religion,
+                        Skill.Stealth));
+        classSkills.put(Klass.Paladin, 
+                new ClassSkillData(2, Skill.Athletics, Skill.Insight, 
+                        Skill.Intimidation, Skill.Medicine, Skill.Persuasion,
+                        Skill.Religion));
+        classSkills.put(Klass.Ranger, 
+                new ClassSkillData(3, Skill.AnimalHandling, Skill.Athletics, 
+                        Skill.Insight, Skill.Investigation, Skill.Nature, 
+                        Skill.Perception, Skill.Stealth, Skill.Survival));
+        classSkills.put(Klass.Rogue, 
+                new ClassSkillData(4, Skill.Acrobatics, Skill.Athletics, 
+                        Skill.Deception, Skill.Insight, Skill.Intimidation, 
+                        Skill.Investigation, Skill.Perception, Skill.Performance, 
+                        Skill.Persuasion, Skill.SleightOfHand, Skill.Stealth));
+        classSkills.put(Klass.Sorcerer, 
+                new ClassSkillData(2, Skill.Arcana, Skill.Deception, 
+                        Skill.Insight, Skill.Intimidation, Skill.Persuasion,
+                        Skill.Religion));
+        classSkills.put(Klass.Warlock, 
+                new ClassSkillData(2, Skill.Arcana, Skill.Deception, 
+                        Skill.History, Skill.Intimidation, Skill.Investigation, 
+                        Skill.Nature, Skill.Religion));
+        classSkills.put(Klass.Wizard, 
+                new ClassSkillData(2, Skill.Arcana, Skill.History, 
+                        Skill.Insight, Skill.Investigation, Skill.Medicine, 
+                        Skill.Religion));
     }
     
     private final Race race;
@@ -114,7 +178,6 @@ public class Player extends Person {
             return 0;
         }
     }
-    
 
     public static Player generate(
             Location location, String name, Race race, 
@@ -123,49 +186,17 @@ public class Player extends Person {
             throw new AssertionError("level != 1");
         }
         
-        Dice dice = Dice.valueOf("3d6");
-        int[] scores = new int[6];
-        
-        // Generate and sort 6 x 3d6 scores
-        for (int i = 0; i <= 5; i++) {
-            scores[i] = dice.roll();
-        }
-        Arrays.sort(scores);
-        
-        // Assign the best scores according to class choice preferences
-        // and the remainder sequentially
-        int[] stats = new int[6];
-        int taken = 5;
-        for (Ability choice: classChoices.get(klass)) {
-            stats[choice.ordinal()] = scores[taken--];
-        }
-        for (int j = 0; j < 6; j++) {
-            if (stats[j] == 0) {
-                stats[j] = scores[taken--];
-            }
-        }
-        
-        // Add in the race-based statistic bonuses
-        int[] raceStats = Player.raceStats.get(race);
-        for (int i = 0; i < 6; i++) {
-            stats[i] += raceStats[i];
-        }
-        
-        int strength = stats[Ability.STR.ordinal()];
-        int dexterity = stats[Ability.DEX.ordinal()];
-        int charisma = stats[Ability.CHA.ordinal()];
-        int wisdom = stats[Ability.WIS.ordinal()];
-        int intelligence = stats[Ability.INT.ordinal()];
-        int constitution = stats[Ability.CON.ordinal()];
+        EnumMap<Ability, Integer> stats = generateAbilities(race, klass);
         
         // AC for character without any armor
-        int armorClass = 10 + StatsBlock.modifier(dexterity);
+        int armorClass = 10 + StatsBlock.modifier(stats.get(Ability.DEX));
         
         // Damage for character without a weapon
-        Dice damage = new Dice(0, 6, 1 + StatsBlock.modifier(strength));
+        Dice damage = new Dice(
+                0, 6, 1 + StatsBlock.modifier(stats.get(Ability.STR)));
         
         // Max hit points (at level 1)
-        int hitPoints = StatsBlock.modifier(constitution) +
+        int hitPoints = StatsBlock.modifier(stats.get(Ability.CON)) +
                 switch (klass) {
                 case Barbarian -> 12;
                 case Bard -> 8;
@@ -183,10 +214,74 @@ public class Player extends Person {
                 };
         
         StatsBlock statsBlock = new StatsBlock(
-                strength, dexterity, charisma, wisdom,
-                intelligence, constitution, level, damage, 
-                0, armorClass, hitPoints);
-        List<Skill> skills = Collections.emptyList();
+                stats.get(Ability.STR), stats.get(Ability.DEX), 
+                stats.get(Ability.CHA), stats.get(Ability.WIS),
+                stats.get(Ability.INT), stats.get(Ability.CON), 
+                level, damage, 0, armorClass, hitPoints);
+        List<Skill> skills = generateSkills(klass, stats);
         return new Player(location, name, race, klass, statsBlock, skills);
+    }
+
+    private static EnumMap<Ability, Integer> generateAbilities(
+            Race race, Klass klass) {
+        EnumMap<Ability, Integer> abilityScores = new EnumMap<>(Ability.class);
+        Dice dice = Dice.valueOf("3d6");
+        int[] scores = new int[6];
+        
+        // Generate and sort 6 x 3d6 scores
+        for (int i = 0; i <= 5; i++) {
+            scores[i] = dice.roll();
+        }
+        Arrays.sort(scores);
+        
+        // Assign the best scores according to class choice preferences
+        // and the remainder sequentially
+        int taken = 5;
+        for (Ability choice: classAbilities.get(klass)) {
+            abilityScores.put(choice,  scores[taken--]);
+        }
+        for (Ability ability: Ability.values()) {
+            if (abilityScores.get(ability) == null) {
+                abilityScores.put(ability, scores[taken--]);
+            }
+        }
+        
+        // Add in the race-based statistic bonuses
+        int[] raceStats = Player.raceStats.get(race);
+        for (Ability ability: Ability.values()) {
+            abilityScores.put(ability, 
+                    abilityScores.get(ability) + raceStats[ability.ordinal()]);
+        }
+        return abilityScores;
+    }
+
+    private static List<Skill> generateSkills(
+            Klass klass, EnumMap<Ability, Integer> abilityScores) {
+        List<Map.Entry<Ability, Integer>> entries = 
+                new ArrayList<>(abilityScores.entrySet());
+        entries.sort(Comparator.comparing(Map.Entry::getValue));
+        
+        List<Skill> skills = new ArrayList<>();
+        
+        ClassSkillData data = classSkills.get(klass);
+        Ability best = entries.remove(entries.size() - 1).getKey();
+        EnumSet<Skill> allowedSkills = EnumSet.copyOf(data.skills);
+        
+        // Select skills from 'allowed', giving priority to those that
+        // associated with the character's highest scoring abilities.
+        for (int i = 0; i < data.nosSkills; /**/) {
+            Ability a = best;
+            Optional<Skill> skill = allowedSkills.stream()
+                    .filter(s -> s.getAbility().equals(a))
+                    .findAny();
+            if (skill.isPresent()) {
+                skills.add(skill.get());
+                allowedSkills.remove(skill.get());
+                i++;
+            } else {
+                best = entries.remove(entries.size() - 1).getKey();
+            }
+        }
+        return skills;
     }
 }

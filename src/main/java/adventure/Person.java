@@ -20,7 +20,7 @@ public class Person extends Actor {
     public enum Skill {
         Athletics(STR), 
         Acrobatics(DEX), SleightOfHand(DEX), Stealth(DEX),
-        Arcana(INT), History(INT), Investigations(INT), Nature(INT), Religion(INT),
+        Arcana(INT), History(INT), Investigation(INT), Nature(INT), Religion(INT),
         AnimalHandling(WIS), Insight(WIS), Medicine(WIS), Perception(WIS), Survival(WIS),
         Deception(CHA), Intimidation(CHA), Performance(CHA), Persuasion(CHA);
         
