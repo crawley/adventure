@@ -1,13 +1,16 @@
 package adventure.actions;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import adventure.Actor;
 import adventure.BooleanProperty;
 import adventure.FloatProperty;
 import adventure.IntegerProperty;
 import adventure.Person;
+import adventure.Person.Skill;
 import adventure.Property;
 import adventure.PropertySet;
 import adventure.StringProperty;
@@ -53,6 +56,14 @@ public class StatisticsAction implements Action {
 	    System.out.printf("%-8s %6d, %-8s %6d\n", 
 	            "WIS:", target.getStats().getWisdom(),
 	            "CHA:", target.getStats().getCharisma());
+	    if (target instanceof Person) {
+	        Collection<Skill> skills = ((Person) target).getSkills();
+	        if (!skills.isEmpty()) {
+	            String skillNames = skills.stream()
+	                    .map(s -> s.toString()).collect(Collectors.joining(", "));
+	            System.out.println("Skills: " + skillNames);
+	        }
+	    }
 	    System.out.printf("%-8s %6d, %-8s %6d\n", 
 	            "AC:", target.getArmorClass(),
 	            "Attack:", target.getAttackBonus());

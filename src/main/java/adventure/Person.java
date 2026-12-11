@@ -8,6 +8,7 @@ import static adventure.StatsBlock.Ability.WIS;
 
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 import adventure.StatsBlock.Ability;
 import adventure.Trigger.Event;
@@ -50,7 +51,7 @@ public class Person extends Actor {
 		        EnumSet.noneOf(Skill.class) : EnumSet.copyOf(skills);
 	}
 	
-	public EnumSet<Skill> getSkills() {
+	public Set<Skill> getSkills() {
 	    return skills;
 	}
 
