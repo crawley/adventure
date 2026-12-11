@@ -222,6 +222,7 @@ public class Player extends Person {
         return new Player(location, name, race, klass, statsBlock, skills);
     }
 
+    // TODO explore other strategies for generating the abilities
     private static EnumMap<Ability, Integer> generateAbilities(
             Race race, Klass klass) {
         EnumMap<Ability, Integer> abilityScores = new EnumMap<>(Ability.class);
@@ -255,6 +256,7 @@ public class Player extends Person {
         return abilityScores;
     }
 
+    // TODO explore other strategies for generating the skills
     private static List<Skill> generateSkills(
             Klass klass, EnumMap<Ability, Integer> abilityScores) {
         List<Map.Entry<Ability, Integer>> entries = 
@@ -265,7 +267,8 @@ public class Player extends Person {
         
         ClassSkillData data = classSkills.get(klass);
         Ability best = entries.remove(entries.size() - 1).getKey();
-        EnumSet<Skill> allowedSkills = EnumSet.copyOf(data.skills);
+        List<Skill> allowedSkills = new ArrayList<>(data.skills);
+        Collections.shuffle(allowedSkills);
         
         // Select skills from 'allowed', giving priority to those that
         // associated with the character's highest scoring abilities.

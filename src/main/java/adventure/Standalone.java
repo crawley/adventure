@@ -28,7 +28,7 @@ public class Standalone implements Runnable {
 					fileName + "'", ex);
 		}
 		player = Player.generate(arena.getStart(), 
-		        "Fred", Race.Human, Klass.Fighter, 1);
+		        "Fred", Race.Human, Klass.Rogue, 1);
 		arena.setPlayer(player);
 	}
 
