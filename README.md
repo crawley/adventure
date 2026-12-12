@@ -4,21 +4,28 @@ This will be a text-based RPG based loosely on the classic Adventure game.  Not 
 
 TODO:
 
-* Need a plot / goals for the Spooky House
+* Need a plot / goals for the Spooky House. SA theme?
 * Monster/pet/NPC behavior
-* Single player combat
+* Single player combat: Proficiency & Skill bonuses
+* Searching & hidden things
+* Money, buying, selling & trading
+* Experience points
+* Magic
 * State saving
-* Rationalize flags and properties + syntax
+* Rationalize flags and properties
 * Implement a trigger mini-language
-* Modal descriptions instead of SET_DESCRIPTION hacks
+* Modal descriptions instead of SET_DESCRIPTION hacks?
 * (Domain) class hierarchy for objects, creatures, locations, etc
 * Make Associations aware of classes; e.g. relations between instances and classes.
+* Context specific verbs
+* User-directed character generation: assignment of ability scores, choice of race, class & skills.
 * Arena builder's manual
 
 Future ideas:
 
-* Plugins for combat rules, monster behaviors, custom location types, etc
+* Plug-ins for combat rules, monster behaviors, custom location types, etc
 * Encrypted dungeon files
+* Single player with NPC team; e.g. player gives directions to NPCs.
 * Multi-player version
 * Room grids
 * Sound / voice
