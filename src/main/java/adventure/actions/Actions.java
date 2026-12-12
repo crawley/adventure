@@ -38,6 +38,7 @@ public class Actions {
         actions.put("switch", new SwitchAction());
         aliases.put("turn", "switch");
         actions.put("sharpen", new SharpenAction());
+        actions.put("search", new SearchAction());
         actions.put("inventory", new InventoryAction());
         aliases.put("invent", "inventory");
         actions.put("statistics", new StatisticsAction());

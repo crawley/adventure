@@ -173,6 +173,20 @@ public class Person extends Actor {
     public boolean handsFull() {
         return itemsInHand.size() >= NOS_HANDS;
     }
+    
+    public ActionResult searchItem(Item item) {
+        if (item instanceof Container) {
+            List<Item> hiddenItems = 
+                    ((Container) item).getContents().stream()
+                    .filter(i -> i.isHidden())
+                    .toList();
+            if (!hiddenItems.isEmpty()) {
+                hiddenItems.forEach(i -> i.setHidden(false));
+                return new ActionResult(Outcome.SUCCESS, 2);
+            }
+        }
+        return new ActionResult(Outcome.NOT_POSSIBLE, 5);
+    }
 
     public ActionResult eatItem(Item item) {
         if (item.isEdible()) {

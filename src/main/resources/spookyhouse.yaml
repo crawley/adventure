@@ -856,12 +856,27 @@ items:
   - label: chest
     kind: CONTAINER
     name: a chest
-    description: a large iron-bound wooden chest 
+    description: a small iron-bound wooden chest 
     location: sitting
     flags: MOVEABLE OPENABLE LOCKABLE
     properties:
       - prop: boolean locked = Y
-    
+    triggers:
+      - events: REVEALED
+        actions:
+          - verb: MESSAGE
+            onetime: Y
+            message: |
+              The chest has a false bottom.
+              Beneath it you find a purse.
+        
+    contents:
+      - label: purse
+        base: weapon
+        name: a calfskin purse
+        properties:
+          - prop: boolean hidden = Y
+
   - label: chestkey
     base: portable
     name: a rusty iron key

@@ -94,8 +94,8 @@ public class ActionResult {
                     " is not something that you can " + action.getVerb());
             break;
         case NOT_POSSIBLE:
-            System.out.println("You failed to " + action.getVerb() + " " + 
-                    Grammar.definiteName(target) +
+            System.out.println("Your attempt to " + action.getVerb() + " " + 
+                    Grammar.definiteName(target) + " failed " +
                     ((message == null) ? "" : (" because " + message)));
             break;
         case NOT_ON_SELF:

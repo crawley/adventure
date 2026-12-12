@@ -69,15 +69,16 @@ public class DescribeAction extends ActionBase {
 	                    "  You cannot see what is in " + 
 	                            Grammar.definiteName(item));
 	        } else {
-	            List<Item> contents = ((Container) item).getContents();
+	            List<Item> contents = ((Container) item).getContents()
+	                    .stream()
+	                    .filter(i -> !i.isHidden())
+	                    .toList();
+	            System.out.print(
+                        "  " + Grammar.capitalize(Grammar.definiteName(item)));
 	            if (contents.isEmpty()) {
-	                System.out.println(
-	                        "  " + Grammar.definiteName(item) 
-	                        + " is empty");
+	                System.out.println(" is empty");
 	            } else {
-	                System.out.println(
-	                        "  " + Grammar.definiteName(item) 
-	                        + " holds:");
+	                System.out.println(" holds:");
 	                for (Entity contentItem: contents) {
 	                    System.out.println(
 	                            "    " + contentItem.getAbbrev() 
