@@ -1,4 +1,4 @@
-"Its only game.  Why you have to be mad?"
+"Its only game.  Why you heff to be mad?" - Ilya Bryzgalov
 
 This will be a text-based RPG based loosely on the classic Adventure game.  Not ready yet.
 
