@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.function.BiPredicate;
 
 import adventure.Actor;
-import adventure.Container;
+import adventure.CompositeItem;
 import adventure.Direction;
 import adventure.Entity;
 import adventure.Item;
@@ -75,6 +75,12 @@ public abstract class ActionBase implements Action {
         return participle;
     }
     
+    /**
+     * Parse a one argument command.
+     * @param args the arguments to parse
+     * @return the parsed arguments
+     * @throws ActionException
+     */
     protected String[] parseOne(String[] args) 
             throws ActionException {
         if (args.length == 0) {
@@ -86,6 +92,12 @@ public abstract class ActionBase implements Action {
         }
     }
     
+    /**
+     * Parse a multi-argument command.
+     * @param args the arguments to parse
+     * @return the parsed arguments
+     * @throws ActionException
+     */
     protected String[] parseMulti(String[] args) 
             throws ActionException {
         if (args.length == 0) {
@@ -95,36 +107,71 @@ public abstract class ActionBase implements Action {
         } 
     }
 
-    protected String[] parseTwo(String[] args, String keyword) 
+    /** 
+     * Parse a two argument command with optional keywords.  
+     * 
+     * @param args the arguments to parse
+     * @param keywords the optional keywords for this command (possibly empty)
+     * @return a 3 element array consisting of the command's 
+     * arguments followed by the keyword (or null)
+     * 
+     * @throws ActionException
+     */
+    protected String[] parseTwo(String[] args, String ...keywords ) 
             throws ActionException {
+        String keyword;
         if (args.length == 0) {
             throw new ActionException("What do you want to " + verb + "?");
         } else if (args.length == 1) {
-            if (args[0].equals(keyword)) {
+            keyword = matchedKeyword(args[0], keywords);
+            if (keyword != null) {
                 throw new ActionException("What do you want to " + verb + "?");
             } else {
                 throw new ActionException("What do you want to " 
                         + verb + " the " + args[0] + " " + keyword + "?");
             }
         } else if (args.length == 2) {
-            if (args[1].equals(keyword)) {
+            keyword = matchedKeyword(args[1], keywords);
+            if (keyword != null) {
                 throw new ActionException("What do you want to " 
                         + verb + " the " + args[0] + " " + keyword + "?");
             } else {
-                return args;
+                return new String[] {args[0], args[2], null};
             }
-        } else if (args.length == 3 && args[1].equals(keyword)) {
-            return new String[] {args[0], args[2]};
+        } else {
+            keyword = matchedKeyword(args[1], keywords);
+            if (keyword != null && args.length == 3) {
+                return new String[] {args[0], args[2], keyword};
+            }
         }
         throw new ActionException("Too many arguments for " + verb + ".");
     }
     
-    protected String[] parseOneOrTwo(String[] args, String keyword) 
+    private String matchedKeyword(String word, String[] keywords) {
+        for (String keyword: keywords) {
+            if (word.equals(keyword)) {
+                return keyword;
+            }
+        }
+        return null;
+    }
+    
+    /**
+     * Parse a one or two argument command separated by an optional keyword.
+     * 
+     * @param args the arguments to parse
+     * @param keywords the optional keywords for this command (possibly empty)
+     * @return If there was one argument: a 1 element array.  In the two argument case,
+     * a 3 element array consisting of the command's 
+     * arguments followed by the keyword (or null)
+     * @throws ActionException
+     */
+    protected String[] parseOneOrTwo(String[] args, String ... keywords) 
             throws ActionException {
         if (args.length == 1) {
             return parseOne(args);
         } else {
-            return parseTwo(args, keyword);
+            return parseTwo(args, keywords);
         }
     }
     
@@ -200,8 +247,8 @@ public abstract class ActionBase implements Action {
     public static List<Item> resolveItemsInContainers(
             String word, Person actor, List<? extends Entity> list) {
         List<List<Item>> lists = list.stream()
-                .filter((e) -> e instanceof Container)
-                .map((e) -> ((Container) e).getContents())
+                .filter((e) -> e instanceof CompositeItem)
+                .map((e) -> ((CompositeItem) e).getContents())
                 .toList();
         return doResolve(word, lists, 
                 (i, w) -> i.getAbbrev().equals(w) && !i.isHidden());

@@ -2,8 +2,9 @@ package adventure.actions;
 
 import java.util.List;
 
-import adventure.Container;
+import adventure.CompositeItem;
 import adventure.Item;
+import adventure.Item.ItemKind;
 import adventure.Person;
 import adventure.Trigger.Event;
 
@@ -23,13 +24,13 @@ public class PutAction extends ActionBase {
                     Context.ITEMS_ON_FLOOR, Context.ITEMS_ON_WALLS, 
                     Context.ITEMS_HELD, Context.ITEMS_WORN);
             Item container = checkUnique(actor, containers, words[1]);
-            if (!(container instanceof Container)) {
+            if (!((container instanceof CompositeItem) &&
+                    ((CompositeItem) container).getKind() == ItemKind.CONTAINER)) {
                 throw new ActionException(Grammar.definiteName(container)
                         + " is not a container");
             }
-            item = resolveItem(actor, words[0], 
-                    Context.ITEMS_HELD);
-            res = actor.putItemIntoContainer(item, (Container) container);
+            item = resolveItem(actor, words[0], Context.ITEMS_HELD);
+            res = actor.putItemIntoContainer(item, (CompositeItem) container);
             if (res.isSuccess()) {
                 System.out.println("You " + getParticiple() + " " 
                         + Grammar.definiteName(item) + " into " 

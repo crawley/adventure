@@ -33,6 +33,7 @@ public class Actions {
         actions.put("eat", new EatAction());
         actions.put("clear", new ClearAction());
         actions.put("feed", new FeedAction());
+        actions.put("read", new ReadAction());
         actions.put("attack", new AttackAction());
         aliases.put("a", "attack");
         actions.put("switch", new SwitchAction());

@@ -11,6 +11,10 @@ import adventure.actions.Grammar;
 
 public class Item extends Entity {
     
+    public enum ItemKind {
+        CONTAINER, HOLDER, SIMPLE
+    }
+    
     public static final long TAKEABLE = 0x1L;
     public static final long MOVEABLE = 0x2L;
     public static final long EDIBLE = 0x4L;
@@ -20,6 +24,7 @@ public class Item extends Entity {
     public static final long LOCKABLE = 0x40L;
     public static final long SWITCHABLE = 0x80L;
     public static final long LIGHT = 0x100L;
+    public static final long READABLE = 0x200L;
 
     public static final long HAS_STATE_FLAGS = LOCKABLE | OPENABLE | SWITCHABLE;
     
@@ -36,6 +41,7 @@ public class Item extends Entity {
             put("LOCKABLE", new FlagDescriptor (LOCKABLE, "locked", false));
             put("SWITCHABLE", new FlagDescriptor (SWITCHABLE, "on", false));
             put("LIGHT", new FlagDescriptor (LIGHT));
+            put("READABLE", new FlagDescriptor (READABLE));
         }
     };
     
@@ -69,6 +75,10 @@ public class Item extends Entity {
     
     public boolean isaLight() {
         return (getFlags() & LIGHT) != 0;
+    }
+    
+    public boolean isReadable() {
+        return (getFlags() & READABLE) != 0;
     }
     
     public boolean isHidden() {

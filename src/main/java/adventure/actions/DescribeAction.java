@@ -2,7 +2,7 @@ package adventure.actions;
 
 import java.util.List;
 
-import adventure.Container;
+import adventure.CompositeItem;
 import adventure.Entity;
 import adventure.Item;
 import adventure.Person;
@@ -63,13 +63,13 @@ public class DescribeAction extends ActionBase {
                         (item.isOn() ? "on." : "off."));
             }
 	    }
-	    if (item instanceof Container) {
+	    if (item instanceof CompositeItem) {
 	        if (item.isOpenable() && !item.isOpen()) {
 	            System.out.println(
 	                    "  You cannot see what is in " + 
 	                            Grammar.definiteName(item));
 	        } else {
-	            List<Item> contents = ((Container) item).getContents()
+	            List<Item> contents = ((CompositeItem) item).getContents()
 	                    .stream()
 	                    .filter(i -> !i.isHidden())
 	                    .toList();

@@ -22,6 +22,7 @@ import org.yaml.snakeyaml.Yaml;
 import adventure.Category.Kind;
 import adventure.Entity.FlagDescriptor;
 import adventure.Exit.ExitType;
+import adventure.Item.ItemKind;
 import adventure.Location.LocationType;
 import adventure.Person.Skill;
 import adventure.Trigger.Event;
@@ -78,15 +79,17 @@ public class Arena {
 		makeExit(type, to, from, portal, back, description);
 	}
 	
-	public Item makeItem(String kind, String location, String label, String name, 
-	        String abbrev, String description, long flags, 
+	public Item makeItem(ItemKind kind, String location, String label, 
+	        String name, String abbrev, String description, long flags, 
 	        Category base, List<Trigger> triggers, PropertySet props) {
 	    if (abbrev == null) {
 	        abbrev = label;
 	    }
-	    Item item = ("CONTAINER".equals(kind)) ?
-                new Container(label, name, abbrev, description, flags, base, triggers, props) :
-	            new Item(label, name, abbrev, description, flags, base, triggers, props);
+	    Item item = (!ItemKind.SIMPLE.equals(kind)) ?
+                new CompositeItem(label, name, abbrev, description, 
+                        flags, base, triggers, props, kind) :
+	            new Item(label, name, abbrev, description,
+	                    flags, base, triggers, props);
 	    if (location != null) {
 	        String[] parts = location.split("#", 2);
 	        Location loc = parseLocation(parts[0]);
@@ -561,23 +564,33 @@ public class Arena {
         List<Trigger> triggers = parseTriggers(itemData);
         PropertySet props = parseProperties(itemData);
         Category base = parseBaseReference(itemData);
+        ItemKind kind = parseItemKind(itemData);
         Item item = makeItem(
-                getOptString(itemData, "kind"), 
+                kind, 
                 getOptString(itemData, "location"), 
                 getString(itemData, "label"), 
                 getString(itemData, "name"), 
                 getOptString(itemData, "abbrev"), 
                 getOptString(itemData, "description"), 
                 flags, base, triggers, props);
-        if ("CONTAINER".equals(getOptString(itemData, "kind"))
+        if (!ItemKind.SIMPLE.equals(kind)
                 && itemData.get("contents") != null) {
             List<Object> contents = (List<Object>) itemData.get("contents");
             for (Object content: contents) {
                 Item contentItem = parseItem(content);
-                ((Container) item).addItem(contentItem);
+                ((CompositeItem) item).addItem(contentItem);
             }
         }
         return item;
+    }
+
+    private ItemKind parseItemKind(Map<String, Object> itemData) {
+        String kind = getOptString(itemData, "kind");
+        if (kind == null) {
+            return ItemKind.SIMPLE;
+        } else {
+            return ItemKind.valueOf(kind);
+        }
     }
 
     private static String getString(Map<String, Object> data, String tag) {

@@ -2,20 +2,27 @@ package adventure;
 
 import java.util.List;
 
-public class Container extends Item {
+public class CompositeItem extends Item {
     
     private final EntityList<Item> contents;
+    private final ItemKind kind;
 
-    public Container(String label, String name, String abbrev, 
+    public CompositeItem(String label, String name, String abbrev, 
             String description, long flags, Category base,
-            List<Trigger> triggers, PropertySet properties) {
+            List<Trigger> triggers, PropertySet properties,
+            ItemKind kind) {
         super(label, name, abbrev, description, flags, 
                 base, triggers, properties);
         contents = new EntityList<>(label + "contents");
+        this.kind = kind;
     }
 
     public List<Item> getContents() {
         return contents;
+    }
+
+    public ItemKind getKind() {
+        return kind;
     }
 
     public void addItem(Item item) {

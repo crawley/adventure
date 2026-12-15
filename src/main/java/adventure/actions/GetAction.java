@@ -2,7 +2,7 @@ package adventure.actions;
 
 import java.util.List;
 
-import adventure.Container;
+import adventure.CompositeItem;
 import adventure.Item;
 import adventure.Person;
 import adventure.Trigger.Event;
@@ -23,14 +23,14 @@ public class GetAction extends ActionBase {
                     Context.ITEMS_ON_FLOOR, Context.ITEMS_ON_WALLS, 
                     Context.ITEMS_HELD, Context.ITEMS_WORN);
             Item container = checkUnique(actor, containers, words[1]);
-            if (!(container instanceof Container)) {
+            if (!(container instanceof CompositeItem)) {
                 throw new ActionException(Grammar.definiteName(container)
                         + " is not a container");
             }
             List<Item> items = resolveItemsInContainers(words[0], actor, 
-                    List.of((Container) container));
+                    List.of((CompositeItem) container));
             item = checkUnique(actor, items, words[0]);
-            res = actor.takeItemFromContainer(item, (Container) container);
+            res = actor.takeItemFromContainer(item, (CompositeItem) container);
             if (res.isSuccess()) {
                 System.out.println("You " + getParticiple() + " " 
                         + Grammar.definiteName(item) + " from " 

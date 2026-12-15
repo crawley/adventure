@@ -175,9 +175,9 @@ public class Person extends Actor {
     }
     
     public ActionResult searchItem(Item item) {
-        if (item instanceof Container) {
+        if (item instanceof CompositeItem) {
             List<Item> hiddenItems = 
-                    ((Container) item).getContents().stream()
+                    ((CompositeItem) item).getContents().stream()
                     .filter(i -> i.isHidden())
                     .toList();
             if (!hiddenItems.isEmpty()) {
@@ -196,6 +196,29 @@ public class Person extends Actor {
                         + " needs to be opened first");
             }
             eat(item);
+            return new ActionResult(Outcome.SUCCESS, 2);
+        } else {
+            return new ActionResult(Outcome.NOT_APPLICABLE);
+        }
+    }
+    
+    public ActionResult readItem(Item item) {
+        if (item.isReadable()) {
+            Property prop = item.properties.lookup("text");
+            String text = "";
+            if (prop != null) {
+                text = prop.stringValue();
+            }
+            if (text.isEmpty()) {
+                System.out.println(
+                        Grammar.capitalize(Grammar.definiteName(item)) 
+                        + " appears to be blank.");
+            } else {
+                System.out.println(
+                        Grammar.capitalize(Grammar.definiteName(item)) 
+                        + " has the following written on it.");
+                System.out.println(text);
+            }
             return new ActionResult(Outcome.SUCCESS, 2);
         } else {
             return new ActionResult(Outcome.NOT_APPLICABLE);
@@ -236,7 +259,7 @@ public class Person extends Actor {
         }
     }
     
-    public ActionResult takeItemFromContainer(Item item, Container container) {
+    public ActionResult takeItemFromContainer(Item item, CompositeItem container) {
         if (this.handsFull()) {
             return new ActionResult(Outcome.NOT_POSSIBLE,
                     "your hands are full");
@@ -248,7 +271,7 @@ public class Person extends Actor {
         }
     }
     
-    public ActionResult putItemIntoContainer(Item item, Container container) {
+    public ActionResult putItemIntoContainer(Item item, CompositeItem container) {
         if (!item.isTakeable()) {
             return new ActionResult(Outcome.NOT_APPLICABLE);
         } else {

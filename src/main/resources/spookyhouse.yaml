@@ -777,14 +777,14 @@ items:
       - label: cap
         base: clothing
         name: a red baseball cap
-        flags: WEARABLE MOVEABLE TAKEABLE EDIBLE
+        flags: EDIBLE
         description: |
           The cap has the words "Make Arcadia Great Again" on the front.
         triggers:
           - events: WORN
             actions:
               - verb: MESSAGE
-                message: You look stupid
+                message: You feel smart but you look stupid
           - events: UNWORN
             actions:
               - verb: MESSAGE
@@ -792,7 +792,7 @@ items:
           - events: CONSUMED
             actions:
               - verb: MESSAGE
-                message: You feel stupid
+                message: You feel really stupid
               - verb: DESTROY
         properties:
           - prop: int calories = 0
@@ -869,7 +869,6 @@ items:
             message: |
               The chest has a false bottom.
               Beneath it you find a purse.
-        
     contents:
       - label: purse
         base: weapon
@@ -892,7 +891,7 @@ items:
         There are rusty stains on the chair's seat, back and arms.
     location: sitting
     triggers:
-      - events: MOVED SEARCHED
+      - events: MOVED
         actions:
           - verb: MESSAGE
             onetime: Y
@@ -902,11 +901,30 @@ items:
               A sudden draft scatters the dust.
 
   - label: chair2
+    kind: HOLDER
     base: furniture
     name: an armchair
     abbrev: armchair
     description: an armchair upholstered in green fabric.
     location: sitting
+    triggers:
+      - events: REVEALED
+        actions:
+          - verb: MESSAGE
+            onetime: Y
+            message: |
+              You found an advertizing flier beneath the armchair cushion.
+    contents:
+      - label: flier
+        base: portable
+        flags: READABLE TAKEABLE
+        name: an advertizing flier
+        properties:
+          - prop: boolean hidden = Y
+          - prop: |
+              string text = "
+              The quick brown fox jumped
+              over the laxy zog."
     
   - label: catfood
     base: cannedfood
@@ -1027,6 +1045,11 @@ items:
     properties:
       - prop: boolean sharpener = Y
     
+  - label: spade
+    base: portable
+    name: a long handled spade
+    location: inshed
+ 
   - label: sprayer
     base: portable
     name: a hand operated garden sprayer
