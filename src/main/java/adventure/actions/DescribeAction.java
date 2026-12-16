@@ -5,6 +5,7 @@ import java.util.List;
 import adventure.CompositeItem;
 import adventure.Entity;
 import adventure.Item;
+import adventure.Item.ItemKind;
 import adventure.Person;
 
 public class DescribeAction extends ActionBase {
@@ -66,23 +67,37 @@ public class DescribeAction extends ActionBase {
 	    if (item instanceof CompositeItem) {
 	        if (item.isOpenable() && !item.isOpen()) {
 	            System.out.println(
-	                    "  You cannot see what is in " + 
+	                    "  You cannot see what is inside " + 
 	                            Grammar.definiteName(item));
 	        } else {
-	            List<Item> contents = ((CompositeItem) item).getContents()
+	            CompositeItem composite = (CompositeItem) item;
+	            List<Item> visibleContents = composite.getContents()
 	                    .stream()
 	                    .filter(i -> !i.isHidden())
 	                    .toList();
-	            System.out.print(
-                        "  " + Grammar.capitalize(Grammar.definiteName(item)));
-	            if (contents.isEmpty()) {
-	                System.out.println(" is empty");
+	            if (composite.getKind() == ItemKind.CONTAINER) {
+	                System.out.print(
+	                        "  " + Grammar.capitalize(Grammar.definiteName(item)));
+	                if (visibleContents.isEmpty()) {
+	                    System.out.println(" is empty");
+	                } else {
+	                    System.out.println(" holds:");
+	                    for (Entity contentItem: visibleContents) {
+	                        System.out.println(
+	                                "    " + contentItem.getAbbrev() 
+	                                + ": " + contentItem.getName());
+	                    }
+	                }
 	            } else {
-	                System.out.println(" holds:");
-	                for (Entity contentItem: contents) {
-	                    System.out.println(
-	                            "    " + contentItem.getAbbrev() 
-	                            + ": " + contentItem.getName());
+	                if (!visibleContents.isEmpty()) {
+	                    System.out.println("On " 
+	                            + Grammar.definiteName(item)
+	                            + " are the following:");
+	                    for (Entity contentItem: visibleContents) {
+	                        System.out.println(
+	                                "    " + contentItem.getAbbrev() 
+	                                + ": " + contentItem.getName());
+	                    }
 	                }
 	            }
 	        }
