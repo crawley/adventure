@@ -7,8 +7,8 @@ TODO:
 * Need a plot / goals for the Spooky House. SA theme?
 * Monster/pet/NPC behavior
 * Single player combat: Proficiency & Skill bonuses
-* Searching & hidden things
 * Money, buying, selling & trading
+* More informative NOT_FOUND messages; e.g. "you are not holding", etc.
 * Experience points
 * Magic
 * State saving
