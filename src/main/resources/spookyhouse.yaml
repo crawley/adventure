@@ -33,7 +33,7 @@ locations:
     name: the general store
     description: |
         the front of general store.
-        Above the door is a sign that says:    
+        Above the door is a large sign that says:    
         "The Kantmantoo Emporium.  Prop. G.G. Dobbin."
         in faded script.
 
@@ -847,7 +847,7 @@ items:
       - label: cap
         base: clothing
         name: a red baseball cap
-        flags: EDIBLE
+        flags: MOVEABLE TAKEABLE WEARABLE EDIBLE
         description: |
           The cap has the words "Make Arcadia Great Again" on the front.
         triggers:
