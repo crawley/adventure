@@ -28,12 +28,23 @@ locations:
     name: the town square
     description: the town square of Kanmantoo
     
+  - label: shopfront
+    type: PATH
+    name: the general store
+    description: |
+        the front of general store.
+        Above the door is a sign that says:    
+        "The Kantmantoo Emporium.  Prop. G.G. Dobbin."
+        in faded script.
+
   - label: shop
     type: ROOM
     name: the general store
     description: |
-      the Kanmantoo Emporium.
-      The store sells general supplies, mining supplies and adventuring equipment.
+      you are standing at the counter of general store.
+      At the counter stands a middle-adged corpulent man in a dustcoat.
+      Behind him a number of aisles stretch to the back of the store.
+      The shelves stacked with various sized boxes of goods for sale.
 
   - label: path
     type: PATH
@@ -308,12 +319,21 @@ exits:
     type: PATH
     forwards: e
     backwards: w
+    distance: 1000
     
   - from: townsquare
+    to: shopfront
+    type: PATH
+    forwards: n
+    backwards: w
+    distance: 50
+    
+  - from: shopfront
     to: shop
     type: PATH
     forwards: n
     backwards: w
+    distance: 10
 
   - from: road
     to: path
@@ -338,54 +358,63 @@ exits:
               onetime: Y
     forwards: n i
     backwards: s o
+    distance: 10
  
   - from: path
     to: porch
     type: STEP
     forwards: n
     backwards: s
+    distance: 50
     
   - from: porch
     to: housecorner-se
     type: PATH
     forwards: e
     backwards: w
+    distance: 25
     
   - from: porch
     to: housecorner-sw
     type: PATH
     forwards: w
     backwards: e
+    distance: 25
     
   - from: housecorner-se
     to: housecorner-ne
     type: PATH
     forwards: n
     backwards: s
+    distance: 50
 
   - from: housecorner-sw
     to: housecorner-nw
     type: PATH
     forwards: n
     backwards: s
+    distance: 50
     
   - from: housecorner-ne
     to: gardenshed
     type: PATH
     forwards: n
     backwards: s
+    distance: 50
     
   - from: gardenshed
     to: inshed
     type: DOORWAY
     forwards: n i
     backwards: s o
+    distance: 10
     
   - from: housecorner-ne
     to: briarpatch
     type: PATH
     forwards: w
     backwards: e
+    distance: 25
     portal:
       label: briarpath1
       name: a path behind the house
@@ -408,6 +437,7 @@ exits:
     type: PATH
     forwards: e
     backwards: w
+    distance: 25
     portal:
       label: briarpath2
       name: a path behind the house
@@ -436,36 +466,42 @@ exits:
       flags: OPENABLE LOCKABLE
     forwards: n i
     backwards: s o
+    distance: 5
 
   - from: hallway
     to: dining
     type: DOORWAY
     forwards: e
     backwards: w
+    distance: 15
 
   - from: hallway
     to: sitting
     type: DOORWAY
     forwards: w
     backwards: e
+    distance: 15
     
   - from: hallway
     to: corridor
     type: DOORWAY
     forwards: n
     backwards: s
+    distance: 20
 
   - from: corridor
     to: corridor-e
     type: PASSAGEWAY
     forwards: e
     backwards: w
+    distance: 10
     
   - from: corridor
     to: corridor-w
     type: PASSAGEWAY
     forwards: w
     backwards: e
+    distance: 10
     
   - from: corridor-e
     to: kitchen
@@ -487,18 +523,21 @@ exits:
               message: The door creaks as it closes.
     forwards: n
     backwards: s
+    distance: 10
 
   - from: kitchen
     to: pantry
     type: DOORWAY
     forwards: w
     backwards: e
+    distance: 10
     
   - from: corridor-e
     to: basementstairs
     type: DOORWAY
     forwards: s
     backwards: n
+    distance: 5
     portal:
       label: basementdoor
       name: the basement door
@@ -511,12 +550,14 @@ exits:
     type: STAIRWAY
     forwards: d s
     backwards: u n
+    distance: 10
       
   - from: basementstairs2
     to: basement
     type: STEP
     forwards: s
     backwards: n
+    distance: 5
         
 actor_categories:
   - label: creature

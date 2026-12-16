@@ -58,11 +58,11 @@ public class Arena {
 	}
 	
 	public void makeExit(ExitType type, String fromLabel, String toLabel, 
-	        Item portal, String directions, String description) {
+	        Item portal, String directions, int distance, String description) {
 		Location fromLoc = parseLocation(fromLabel);
 		Location toLoc = parseLocation(toLabel);
         Direction[] dirs = parseDirections(directions);
-        Vista exit = new Exit(type, dirs, portal, toLoc, description);
+        Vista exit = new Exit(type, dirs, portal, toLoc, distance, description);
         fromLoc.addVista(exit);
 	}
 
@@ -74,9 +74,9 @@ public class Arena {
     }
     
     public void makeExits(ExitType type, String from, String to, Item portal,
-	        String forward, String back, String description) {
-		makeExit(type, from, to, portal, forward, description);
-		makeExit(type, to, from, portal, back, description);
+	        String forward, String back, int distance, String description) {
+		makeExit(type, from, to, portal, forward, distance, description);
+		makeExit(type, to, from, portal, back, distance, description);
 	}
 	
 	public Item makeItem(ItemKind kind, String location, String label, 
@@ -236,20 +236,21 @@ public class Arena {
 			Map<String, Object> exitData = (Map<String, Object>) data;
             Item portal = arena.parsePortal(exitData);
             ExitType type = ExitType.valueOf(getString(exitData, "type"));
-
-			if (exitData.containsKey("backwards")) {
+            if (exitData.containsKey("backwards")) {
 				arena.makeExits(type,
 				        getString(exitData, "from"), 
 				        getString(exitData, "to"), 
 						portal,
 						getString(exitData, "forwards"),
 						getString(exitData, "backwards"),
+						getInteger(exitData, "distance"),
 						getOptString(exitData, "description"));
 			} else {
 				arena.makeExit(type, getString(exitData, "from"), 
 				        getString(exitData, "to"), 
 					    portal, 
 					    getString(exitData, "forwards"),
+                        getInteger(exitData, "distance"),
                         getOptString(exitData, "description"));
 			}
 		}
