@@ -263,7 +263,7 @@ public class Item extends Entity {
             return new ActionResult(Outcome.SUCCESS, 3);
         }
     }
-
+    
     protected boolean doTrigger(Triggered action, Entity other) {
         Verb verb = action.getVerb();
         Item item = lookupItem(action.getTarget());

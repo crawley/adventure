@@ -627,6 +627,19 @@ genera:
     damage: 0
     hp: 1
     ac: 6
+    
+  - species: unicorn
+    str: 18
+    dex: 14
+    con: 15
+    int: 11
+    wis: 15
+    cha: 16
+    cr: 5
+    attack: 0
+    damage: 1d8 + 4
+    hp: 67
+    ac: 12
  
 creatures:
   - label: cat
@@ -664,20 +677,36 @@ creatures:
         actions:
           - verb: SET_NAME
             arg: a dead cat
+            
+  - label: unicorn
+    base: creature
+    kind: MONSTER
+    name: charlie
+    abbrev: unicorn
+    species: unicorn
+    flags: PACIFIST
+    description: a white unicorn with bandage on its back and a sour look on its face.
+    location: road
+    triggers:
+      - events: ESCAPED
+        actions: 
+          - verb: MESSAGE
+            message: The unicorn says "You are not getting my other kidney!" and disappears.
+          - verb: DESTROY
   
   - label: dustbunny
     base: creature
     kind: MONSTER
     name: a dust bunny
     abbrev: dustbunny
-    description: a ball of dust and lint ... with two beady eyes
+    description: a ball of dust and lint with two beady eyes
     species: dustbunny
     location: sitting
     triggers:
       - events: DIED
         actions:
           - verb: MESSAGE
-            arg: the dust ball disperses
+            message: The dust ball vanishes in a cloud dust
           - verb: DESTROY
 
   - label: rat
@@ -707,7 +736,7 @@ item_categories:
       - events: CONSUMED
         actions:
           - verb: MESSAGE
-            arg: The food is consumed.
+            message: The food is consumed.
           - verb: DESTROY
           
   - label: cannedfood
@@ -722,7 +751,7 @@ item_categories:
           - verb: SET_NAME
             arg: an empty can
           - verb: MESSAGE
-            arg: The food is consumed.
+            message: The food is consumed.
           - verb: CLEAR_FLAG
             arg: EDIBLE
             

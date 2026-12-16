@@ -95,7 +95,7 @@ public class ActionResult {
             break;
         case NOT_POSSIBLE:
             System.out.println("Your attempt to " + action.getVerb() + " " + 
-                    Grammar.definiteName(target) + " failed " +
+                    Grammar.definiteName(target) + " failed" +
                     ((message == null) ? "" : (" because " + message)));
             break;
         case NOT_ON_SELF:

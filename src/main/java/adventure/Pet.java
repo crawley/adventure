@@ -2,7 +2,7 @@ package adventure;
 
 import java.util.List;
 
-public class Pet extends Actor {
+public class Pet extends Monster {
     
 	public Pet(Kind kind, String label, String name, String abbrev,
 	        String description, long flags, Location location, Category base,
@@ -17,5 +17,4 @@ public class Pet extends Actor {
         }
         return super.eat(food);
     }
-
 }

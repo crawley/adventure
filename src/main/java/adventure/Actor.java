@@ -21,10 +21,21 @@ public abstract class Actor extends Entity {
     private final Kind kind;    
     private Location location;
     private boolean aggressive;
-    private boolean fearful;
+    private boolean flees;
     private final Stats stats;
     
-    public static final Map<String, FlagDescriptor> ACTOR_FLAGS = new HashMap<>();
+    public static final long PACIFIST = 0x1L;
+    public static final long TIMID = 0x2L;
+    public static final long CANTANKEROUS = 0x4L;
+        
+    @SuppressWarnings("serial")
+    public static final Map<String, FlagDescriptor> ACTOR_FLAGS = new HashMap<>(){
+        {
+            put("PACIFIST", new FlagDescriptor (PACIFIST));
+            put("TIMID", new FlagDescriptor (TIMID));
+            put("CANTANKEROUS", new FlagDescriptor (CANTANKEROUS));
+        }
+    };
     
 	public Actor(Kind kind, String label, String name, String abbrev,
 	        String description, long flags, Location location, Category base,
@@ -34,6 +45,8 @@ public abstract class Actor extends Entity {
 		this.location = location;
 		this.kind = kind;
 		this.stats = stats;
+		flees = (getFlags() & (PACIFIST | TIMID)) != 0;
+        aggressive = (getFlags() & (CANTANKEROUS)) != 0;
 	}
 
 	public Kind getKind() {
@@ -84,12 +97,12 @@ public abstract class Actor extends Entity {
         this.aggressive = aggressive;
     }
 
-    public boolean isFearful() {
-        return fearful;
+    public boolean isFlees() {
+        return flees;
     }
 
-    public void setFearful(boolean fearful) {
-        this.fearful = fearful;
+    public void setFlees(boolean flees) {
+        this.flees = flees;
     }
 
     public static List<Actor> allActors() {
@@ -216,6 +229,10 @@ public abstract class Actor extends Entity {
         if (creature.isDead()) {
             return new ActionResult(Outcome.NOT_POSSIBLE, 
                     "it is already dead");
+        } else if (creature.isFlees() && !creature.isYou()) {
+            // TODO - how? to where?
+            creature.trigger(Event.ESCAPED);
+            return new ActionResult(Outcome.NOT_POSSIBLE, "it escaped");
         } else {
             if (this.isYou()) {
                 creature.setAggressive(true);
@@ -267,5 +284,11 @@ public abstract class Actor extends Entity {
             }
             return new ActionResult(Outcome.SUCCESS, 1);
         }
+    }
+
+    @Override
+    public void destroy() {
+        super.destroy();
+        location = null;
     }
 }

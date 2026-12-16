@@ -112,21 +112,21 @@ public class Arena {
 	}
 	
 	public Entity makeActor(String label, String kind, String location, 
-	        String name, String abbrev, String description, Category base,
-	        List<Trigger> triggers, PropertySet props, Species species, 
-	        List<Skill> skills) { 
+	        String name, String abbrev, String description, long flags, 
+	        Category base, List<Trigger> triggers, PropertySet props, 
+	        Species species, List<Skill> skills) { 
 	    Location loc = parseLocation(location);
 	    Actor.Kind actorKind = Actor.Kind.valueOf(kind);
 	    Stats stats = species.getStatsBlock().toStats(); 
 	    Actor actor = switch (actorKind) {
 	    case PLAYER, NPC -> new Person(
-	            actorKind, label, name, abbrev, description, 0L, loc, 
+	            actorKind, label, name, abbrev, description, flags, loc, 
 	            base, triggers, props, stats, skills);
 	    case PET -> new Pet(
-	            actorKind, label, name, abbrev, description, 0L, loc, 
+	            actorKind, label, name, abbrev, description, flags, loc, 
 	            base, triggers, props, stats);
 	    case MONSTER -> new Monster(
-                actorKind, label, name, abbrev, description, 0L, loc, 
+                actorKind, label, name, abbrev, description, flags, loc, 
                 base, triggers, props, stats);
 	    default -> throw new UnsupportedOperationException("creating a " + actorKind);
 	    };
@@ -280,6 +280,9 @@ public class Arena {
 	    List<Object> creatures = (List<Object>) loaded.get("creatures");
 	    for (Object data: creatures) {
 	        Map<String, Object> creatureData = (Map<String, Object>) data;
+	        long flags = parseFlags(
+                    getOptString(creatureData, "flags"), "actor", 
+                    Actor.ACTOR_FLAGS);
 	        List<Trigger> triggers = parseTriggers(creatureData);
 	        PropertySet props = parseProperties(creatureData);
 	        Category base = parseBaseReference(creatureData);
@@ -292,6 +295,7 @@ public class Arena {
 	                getString(creatureData, "name"), 
 	                getString(creatureData, "abbrev"), 
 	                getString(creatureData, "description"),
+	                flags,
                     base,
 	                triggers,
 	                props,
