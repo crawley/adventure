@@ -274,6 +274,15 @@ public abstract class Actor extends Entity {
                         System.out.println(
                                 capitalize(definiteName(this))
                                 + " killed " + definiteName(creature));
+                        if (this.isYou()) {
+                            int gain = creature.getExperiencePoints();
+                            if (gain > 0) {
+                                System.out.println(
+                                        "You gained " + gain + " XP");
+                                this.setExperiencePoints(
+                                        this.getExperiencePoints() + gain);
+                            }
+                        }
                         creature.trigger(Event.DIED);
                     }
                 }
@@ -288,6 +297,10 @@ public abstract class Actor extends Entity {
             }
             return new ActionResult(Outcome.SUCCESS, 1);
         }
+    }
+
+    public void setExperiencePoints(int experiencePoints) {
+        stats.setExperiencePoints(experiencePoints);
     }
 
     @Override
