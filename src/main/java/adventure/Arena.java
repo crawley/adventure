@@ -90,25 +90,29 @@ public class Arena {
                         flags, base, triggers, props, kind) :
 	            new Item(label, name, abbrev, description,
 	                    flags, base, triggers, props);
-	    if (location != null) {
-	        String[] parts = location.split("#", 2);
-	        Location loc = parseLocation(parts[0]);
-	        if (parts.length == 1) {
-	            loc.addItem(item);
-	        } else {
-	            Direction dir = Direction.valueOf(parts[1]);
-	            Optional<Vista> opt = loc.getVistas().stream()
-	                    .filter((v) -> v.matchesDirection(dir))
-	                    .findFirst();
-	            Vista vista;
-	            if (opt.isPresent() && (vista = opt.get()) instanceof Wall) {
-	                ((Wall) vista).getItemsOnWall().add(item);
-	            } else {
-	                throw new ArenaException("no wall '" + location + "' found");
-	            }
-	        }
-	    }
+	    placeAtLocation(item, location);
         return item;
+	}
+	
+	private void placeAtLocation(Item item, String location) {
+	    if (location != null) {
+            String[] parts = location.split("#", 2);
+            Location loc = parseLocation(parts[0]);
+            if (parts.length == 1) {
+                loc.addItem(item);
+            } else {
+                Direction dir = Direction.valueOf(parts[1]);
+                Optional<Vista> opt = loc.getVistas().stream()
+                        .filter((v) -> v.matchesDirection(dir))
+                        .findFirst();
+                Vista vista;
+                if (opt.isPresent() && (vista = opt.get()) instanceof Wall) {
+                    ((Wall) vista).getItemsOnWall().add(item);
+                } else {
+                    throw new ArenaException("no wall '" + location + "' found");
+                }
+            }
+        }
 	}
 	
 	public Entity makeActor(String label, String kind, String location, 
@@ -564,6 +568,23 @@ public class Arena {
     @SuppressWarnings("unchecked")
     private Item parseItem(Object data) {
         Map<String, Object> itemData = (Map<String, Object>) data;
+        // Coins have a special syntax
+        String coinString = getOptString(itemData, "coins");
+        if (coinString != null) {
+            String[] parts = coinString.trim().split("\\s+");
+            if (parts.length != 3) {
+                throw new ArenaException(
+                        "coinage '" + coinString + "' not recognized");
+            }
+            int gold = parseInteger("gold", parts[0]);
+            int silver = parseInteger("silver", parts[1]);
+            int copper = parseInteger("copper", parts[2]);
+            Coins coins = new Coins(gold, silver, copper);
+            String location = getOptString(itemData, "location");
+            placeAtLocation(coins, location);
+            return coins;
+        }
+        // Regular stuff
         long flags = parseFlags(
                 getOptString(itemData, "flags"), "item", 
                 Item.ITEM_FLAGS);

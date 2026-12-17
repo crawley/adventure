@@ -948,10 +948,13 @@ items:
               Beneath it you find a purse.
     contents:
       - label: purse
-        base: weapon
+        kind: CONTAINER
+        base: portable
         name: a calfskin purse
         properties:
           - prop: boolean hidden = Y
+        contents:
+          - coins: 3 7 11
 
   - label: chestkey
     base: portable
@@ -1166,6 +1169,9 @@ items:
       - prop: string type = heavy
       - prop: boolean stealthy = N
 
+  - coins: 0 0 2
+    location: path
+      
 associations:
   - relation: HAS_KEY
     entity1: frontdoor
