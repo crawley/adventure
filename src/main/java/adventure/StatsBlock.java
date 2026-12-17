@@ -22,10 +22,12 @@ public class StatsBlock {
     private int attackBonus;
     private int armorClass;
     private int hitPoints;
+    private int experiencePoints;
     
     public StatsBlock(int strength, int dexterity, int charisma, int wisdom,
             int intelligence, int constitution, double level, Dice damage,
-            int attackBonus, int armorClass, int hitPoints) {
+            int attackBonus, int armorClass, int hitPoints, 
+            int experiencePoints) {
         super();
         this.coreStats = new int[] {
                 strength, dexterity, charisma, 
@@ -35,6 +37,7 @@ public class StatsBlock {
         this.attackBonus = attackBonus;
         this.armorClass = armorClass;
         this.hitPoints = hitPoints;
+        this.experiencePoints = experiencePoints;
     }
 
     public int getStrength() {
@@ -101,7 +104,11 @@ public class StatsBlock {
         return hitPoints;
     }
     
-    protected void setLevel(int level) {
+    public int getExperiencePoints() {
+        return experiencePoints;
+    }
+
+    protected void setLevel(double level) {
         this.level = level;
     }
 
@@ -120,13 +127,17 @@ public class StatsBlock {
     protected void setHitPoints(int hitPoints) {
         this.hitPoints = hitPoints;
     }
+
+    public void setExperiencePoints(int experiencePoints) {
+        this.experiencePoints = experiencePoints;
+    }
     
     public Stats toStats() {
         return new Stats(this.getStrength(), this.getDexterity(), 
                 this.getCharisma(), this.getWisdom(), 
                 this.getIntelligence(), this.getConstitution(), 
                 this.level, this.damage, this.attackBonus, 
-                this.armorClass, this.hitPoints, this);
+                this.armorClass, this.hitPoints, this.experiencePoints, this);
     }
 
     public static int modifier(int score) {

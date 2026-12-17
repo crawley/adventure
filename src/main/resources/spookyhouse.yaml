@@ -588,6 +588,7 @@ genera:
     damage: 1d4
     hp: 10
     ac: 10
+    xp: 10
           
   - species: cat
     str: 3
@@ -601,6 +602,7 @@ genera:
     damage: 1
     hp: 2
     ac: 12
+    xp: 10
 
   - species: rat
     str: 2
@@ -614,6 +616,7 @@ genera:
     damage: 1
     hp: 1
     ac: 10
+    xp: 10
   
   - species: dustbunny
     str: 1
@@ -627,6 +630,7 @@ genera:
     damage: 0
     hp: 1
     ac: 6
+    xp: 2
     
   - species: unicorn
     str: 18
@@ -640,14 +644,17 @@ genera:
     damage: 1d8 + 4
     hp: 67
     ac: 12
+    xp: 1800
  
 creatures:
   - label: cat
     base: creature
     kind: PET
-    name: a black cat
+    name: a cat
     abbrev: cat
-    description: the black cat looks familiar, but it isn't a familiar.
+    description: | 
+        a black cat (catus catus).
+        The cat looks familiar, but it isn't a familiar.
     species: cat
     location: kitchen
     triggers:

@@ -272,7 +272,8 @@ public class Arena {
 	                Dice.valueOf(getString(speciesData, "damage")),
 	                getInteger(speciesData, "attack"),
 	                getInteger(speciesData, "ac"),
-	                getInteger(speciesData, "hp"));
+	                getInteger(speciesData, "hp"),
+	                getInteger(speciesData, "xp"));
             Species species = new Species(name, statsBlock);
             arena.allSpecies.put(name, species);
 	    }

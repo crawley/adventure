@@ -44,30 +44,32 @@ public class StatisticsAction implements Action {
 	        return 0;
 	    }
 	    
-	    System.out.printf("%-8s %6d, %-8s %6d\n", 
+	    System.out.printf("%-8s %12d, %-8s %12d\n", 
 	            "HP:", target.getHitpoints(),
                 "MaxHP:", target.getMaxHitpoints());
-	    System.out.printf("%-8s %6d, %-8s %6d\n", 
+	    System.out.printf("%-8s %12d, %-8s %12d\n", 
 	            "STR:", target.getStats().getStrength(), 
 	            "DEX:", target.getStats().getDexterity());
-	    System.out.printf("%-8s %6d, %-8s %6d\n", 
+	    System.out.printf("%-8s %12d, %-8s %12d\n", 
 	            "CON:", target.getStats().getConstitution(),
 	            "INT:", target.getStats().getIntelligence());
-	    System.out.printf("%-8s %6d, %-8s %6d\n", 
+	    System.out.printf("%-8s %12d, %-8s %12d\n", 
 	            "WIS:", target.getStats().getWisdom(),
 	            "CHA:", target.getStats().getCharisma());
-	    if (target instanceof Person) {
-	        Collection<Skill> skills = ((Person) target).getSkills();
-	        if (!skills.isEmpty()) {
-	            String skillNames = skills.stream()
-	                    .map(s -> s.toString()).collect(Collectors.joining(", "));
-	            System.out.println("Skills: " + skillNames);
-	        }
-	    }
-	    System.out.printf("%-8s %6d, %-8s %6d\n", 
+	    System.out.printf("%-8s %12d, %-8s %12d\n", 
 	            "AC:", target.getArmorClass(),
 	            "Attack:", target.getAttackBonus());
-	    System.out.println("Damage: " + target.getDamage());
+	    System.out.printf("%-8s %12d, %-8s %12s\n", 
+	            "XP:", target.getExperiencePoints(),
+                "Damage:", target.getDamage());
+        if (target instanceof Person) {
+            Collection<Skill> skills = ((Person) target).getSkills();
+            if (!skills.isEmpty()) {
+                String skillNames = skills.stream()
+                        .map(s -> s.toString()).collect(Collectors.joining(", "));
+                System.out.println("Skills: " + skillNames);
+            }
+        }
 	    
 	    PropertySet props = target.getProperties();
 	    Set<String> keys = props.keys();
@@ -83,7 +85,7 @@ public class StatisticsAction implements Action {
 	            Property prop = props.lookup(name);
 	            System.out.print("  " + name + " = ");
 	            if (prop instanceof BooleanProperty) {
-	                System.out.println((prop.isTrue() ? "TRUE" : "FALSE"));
+	                System.out.println((prop.isTrue() ? "Y" : "N"));
 	            } else if (prop instanceof IntegerProperty) {
 	                System.out.println(prop.intValue());
                 } else if (prop instanceof FloatProperty) {

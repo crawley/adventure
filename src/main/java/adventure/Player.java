@@ -217,7 +217,7 @@ public class Player extends Person {
                 stats.get(Ability.STR), stats.get(Ability.DEX), 
                 stats.get(Ability.CHA), stats.get(Ability.WIS),
                 stats.get(Ability.INT), stats.get(Ability.CON), 
-                level, damage, 0, armorClass, hitPoints);
+                level, damage, 0, armorClass, hitPoints, 0);
         List<Skill> skills = generateSkills(klass, stats);
         return new Player(location, name, race, klass, statsBlock, skills);
     }

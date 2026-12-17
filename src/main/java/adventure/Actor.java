@@ -89,6 +89,10 @@ public abstract class Actor extends Entity {
         return stats.getDamage();
     }
 
+    public int getExperiencePoints() {
+        return stats.getExperiencePoints();
+    }
+
     public boolean isAggressive() {
         return aggressive;
     }
