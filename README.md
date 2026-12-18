@@ -7,6 +7,7 @@ TODO:
 * Need a plot / goals for the Spooky House. SA theme?
 * Monster/pet/NPC behavior
 * Single player combat: Proficiency & Skill bonuses
+* Item size and weight + limits on holding, lifting, moving + container limits
 * Money, buying, selling & trading
 * More informative NOT_FOUND messages; e.g. "you are not holding", etc.
 * Experience points
@@ -19,6 +20,7 @@ TODO:
 * Make Associations aware of classes; e.g. relations between instances and classes.
 * Context specific verbs
 * User-directed character generation: assignment of ability scores, choice of race, class & skills.
+* Player character haracter leveling up.
 * Arena builder's manual
 
 Future ideas:
