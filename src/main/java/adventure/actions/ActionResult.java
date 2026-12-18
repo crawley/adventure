@@ -70,8 +70,9 @@ public class ActionResult {
             break;
         case NOT_FOUND:
             boolean isName = Character.isUpperCase(word.charAt(0));
+            String words = message == null ? "do not see" : message;
             System.out.println(
-                    "You do not see " + (isName ? "" : "a ") + word);
+                    "You " + words + " " + (isName ? "" : "a ") + word);
             break;
         case NOT_UNIQUE:
             System.out.println("There are multiple matches for " + word);

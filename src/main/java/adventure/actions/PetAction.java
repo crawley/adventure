@@ -20,7 +20,7 @@ public class PetAction extends ActionBase {
         try {
             String[] words = parseOne(args);
             creatures = resolveActor(actor, words[0], Context.ACTORS_HERE);
-            creature = checkUnique(actor, creatures, words[0]);
+            creature = checkUnique(actor, creatures, words[0], null);
             res = actor.pet(creature);
             if (res.isSuccess()) {
                 System.out.println("You " + getParticiple() + " " 

@@ -9,8 +9,6 @@ TODO:
 * Single player combat: Proficiency & Skill bonuses
 * Item size and weight + limits on holding, lifting, moving + container limits
 * Money, buying, selling & trading
-* More informative NOT_FOUND messages; e.g. "you are not holding", etc.
-* Experience points
 * Magic
 * State saving
 * Rationalize flags and properties

@@ -23,7 +23,7 @@ public class PutAction extends ActionBase {
             List<Item> containers = resolveItems(words[1], actor, 
                     Context.ITEMS_ON_FLOOR, Context.ITEMS_ON_WALLS, 
                     Context.ITEMS_HELD, Context.ITEMS_WORN);
-            Item container = checkUnique(actor, containers, words[1]);
+            Item container = checkUnique(actor, containers, words[1], null);
             if (!((container instanceof CompositeItem) &&
                     ((CompositeItem) container).getKind() == ItemKind.CONTAINER)) {
                 throw new ActionException(Grammar.definiteName(container)

@@ -21,7 +21,7 @@ public class AttackAction extends ActionBase {
         try {
             String[] words = parseOneOrTwo(args, "with");
             creatures = resolveActor(actor, words[0], Context.ACTORS_HERE);
-            creature = checkUnique(actor, creatures, words[0]);
+            creature = checkUnique(actor, creatures, words[0], null);
             Item weapon;
             if (words.length > 1) {
                 weapon = resolveItem(actor, words[1], Context.ITEMS_HELD);

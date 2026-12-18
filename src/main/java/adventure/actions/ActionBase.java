@@ -186,16 +186,36 @@ public abstract class ActionBase implements Action {
     protected Item resolveItem(Person actor, String word, Context ...contexts)
             throws ActionException {
         List<Item> items = resolveItems(word, actor, contexts);
-        return checkUnique(actor, items, word);
+        return checkUnique(actor, items, word, wordsForContexts(contexts));
     }
     
+    private String wordsForContexts(Context[] contexts) {
+        boolean worn = false;
+        boolean held = false;
+        boolean other = false;
+        for (Context context: contexts) {
+            held |= (context == Context.ITEMS_HELD);
+            worn |= (context == Context.ITEMS_WORN);
+            other |= (context != Context.ITEMS_WORN && context != Context.ITEMS_HELD);
+        }
+        if (other) {
+            return null;
+        } else if (held) {
+            return worn ? "are not holding or wearing" : "are not holding";
+        } else if (worn) {
+            return "are not wearing";
+        } else {
+            return null;
+        }
+    }
+
     protected <T extends Entity> T checkUnique(Actor actor, 
-            List<T> things, String word)
+            List<T> things, String word, String words)
             throws ActionException {
         if (things.isEmpty()) {
             if (actor.canSee()) {
                 throw new ActionException(
-                        new ActionResult(Outcome.NOT_FOUND, 0, null, word, null));
+                        new ActionResult(Outcome.NOT_FOUND, 0, words, word, null));
             } else {
                 throw new ActionException(new ActionResult(Outcome.CANNOT_SEE));
             }
@@ -208,12 +228,12 @@ public abstract class ActionBase implements Action {
     }
     
     protected <T extends Entity> void checkNonempty(Actor actor, 
-            List<T> things, String word)
+            List<T> things, String word, String words)
                     throws ActionException {
         if (things.isEmpty()) {
             if (actor.canSee()) {
                 throw new ActionException(
-                        new ActionResult(Outcome.NOT_FOUND, 0, null, word, null));
+                        new ActionResult(Outcome.NOT_FOUND, 0, words, word, null));
             } else {
                 throw new ActionException(new ActionResult(Outcome.CANNOT_SEE));
             }

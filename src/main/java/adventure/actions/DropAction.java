@@ -21,7 +21,7 @@ public class DropAction extends ActionBase {
 	        loop: for (String word: words) {
 	            List<Item> items = ActionBase.resolveItems(word, actor,
 	                    Context.ITEMS_HELD);
-	            checkNonempty(actor, items, word);
+	            checkNonempty(actor, items, word, "are not holding");
 	            for (Item item: items) {
 	                res = actor.dropItem(item);
 	                if (!res.isSuccess()) {
