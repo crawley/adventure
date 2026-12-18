@@ -11,6 +11,7 @@ public class Coins extends Item {
     private int gold;
     private int silver;
     private int copper;
+    private boolean counted = false;
     
     private static int sequenceNo = 1;
     
@@ -39,14 +40,22 @@ public class Coins extends Item {
         return copper;
     }
     
+    public int getCount() {
+        return gold + silver + copper;
+    }
+    
+    public void counted() {
+        this.counted = true;
+    }
+    
     @Override
     /**
      * Describe the collection of coins.  To get an accurate
      * count, the player needs to 'count' them.
      */
     public String getDescription() {
-        int nosCoins = gold + silver + copper;
-        if (nosCoins < 10) {
+        int nosCoins = getCount();
+        if (counted || nosCoins < 10) {
             StringBuilder sb = new StringBuilder(
                     nosCoins == 1 ? "just " : "a collection of ");
             if (gold > 0) {
@@ -80,6 +89,7 @@ public class Coins extends Item {
         gold += other.gold;
         silver += other.silver;
         copper += other.copper;
+        counted = false;
         other.gold = other.silver = other.copper = 0;
         other.destroy();
     }

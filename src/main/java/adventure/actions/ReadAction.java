@@ -19,8 +19,6 @@ public class ReadAction extends ActionBase {
             item = resolveItem(actor, words[0], Context.ITEMS_HELD);
             res = actor.readItem(item);
             if (res.isSuccess()) {
-//                System.out.println("You " + getParticiple() + " " 
-//                        + Grammar.definiteName(item));
                 item.trigger(Event.READ);
             }
         } catch (ActionException ex) {

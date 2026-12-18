@@ -224,6 +224,19 @@ public class Person extends Actor {
             return new ActionResult(Outcome.NOT_APPLICABLE);
         }
     }
+
+    public ActionResult countItem(Item item) {
+        if (item instanceof Coins) {
+            Coins coins = (Coins) item;
+            coins.counted();
+            System.out.println(
+                    Grammar.capitalize(Grammar.definiteName(coins)) 
+                    + " " + coins.getDescription());
+            return new ActionResult(Outcome.SUCCESS, 1 + coins.getCount() / 10);
+        } else {
+            return new ActionResult(Outcome.NOT_APPLICABLE);
+        }
+    }
     
     public ActionResult pet(Actor creature) {
         if (creature.getKind() != Kind.PET) {
