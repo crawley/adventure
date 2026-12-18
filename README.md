@@ -20,7 +20,7 @@ TODO:
 * Make Associations aware of classes; e.g. relations between instances and classes.
 * Context specific verbs
 * User-directed character generation: assignment of ability scores, choice of race, class & skills.
-* Player character haracter leveling up.
+* Player character leveling up.
 * Arena builder's manual
 
 Future ideas:
