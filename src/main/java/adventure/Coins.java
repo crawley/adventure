@@ -49,6 +49,15 @@ public class Coins extends Item {
     }
     
     @Override
+    public String getName() {
+        if (counted) {
+            return formatCoins(getCount());
+        } else {
+            return "a collection of coins";
+        }
+    }
+
+    @Override
     /**
      * Describe the collection of coins.  To get an accurate
      * count, the player needs to 'count' them.
@@ -56,30 +65,34 @@ public class Coins extends Item {
     public String getDescription() {
         int nosCoins = getCount();
         if (counted || nosCoins < 10) {
-            StringBuilder sb = new StringBuilder(
-                    nosCoins == 1 ? "just " : "a collection of ");
-            if (gold > 0) {
-                sb.append(gold + " gold");
-            }
-            if (silver > 0) {
-                if (gold != 0) {
-                    sb.append(copper == 0 ? ", " : " and ");
-                }
-                sb.append(silver + " silver");
-            }
-            if (copper > 0) {
-                if (gold + silver > 0) {
-                    sb.append(" and ");
-                }
-                sb.append(copper + " copper");
-            }
-            sb.append(nosCoins > 1 ? " coins" : "coin"); 
-            return sb.toString();
+            return (nosCoins == 1 ? "just " : "a collection of ")
+                    + formatCoins(nosCoins);
         } else if (nosCoins < 20) {
             return "roughly a handfull of coins";
         } else {
             return "a substantial number of coins";
         }
+    }
+
+    private String formatCoins(int nosCoins) {
+        StringBuilder sb = new StringBuilder();
+        if (gold > 0) {
+            sb.append(gold + " gold");
+        }
+        if (silver > 0) {
+            if (gold != 0) {
+                sb.append(copper == 0 ? ", " : " and ");
+            }
+            sb.append(silver + " silver");
+        }
+        if (copper > 0) {
+            if (gold + silver > 0) {
+                sb.append(" and ");
+            }
+            sb.append(copper + " copper");
+        }
+        sb.append(nosCoins > 1 ? " coins" : "coin"); 
+        return sb.toString();
     }
     
     public void merge(Coins other) {
@@ -89,7 +102,7 @@ public class Coins extends Item {
         gold += other.gold;
         silver += other.silver;
         copper += other.copper;
-        counted = false;
+        counted = counted & other.counted;
         other.gold = other.silver = other.copper = 0;
         other.destroy();
     }

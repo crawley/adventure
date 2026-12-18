@@ -229,9 +229,9 @@ public class Person extends Actor {
         if (item instanceof Coins) {
             Coins coins = (Coins) item;
             coins.counted();
-            System.out.println(
-                    Grammar.capitalize(Grammar.definiteName(coins)) 
-                    + " " + coins.getDescription());
+            System.out.println("After counting, there "
+                    + (coins.getCount() == 1 ? "is " : "are ")
+                    + coins.getName());
             return new ActionResult(Outcome.SUCCESS, 1 + coins.getCount() / 10);
         } else {
             return new ActionResult(Outcome.NOT_APPLICABLE);
