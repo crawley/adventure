@@ -3,6 +3,7 @@ package adventure;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * An EntityList is a set-like list for Entities with the following properties:
@@ -37,6 +38,16 @@ public class EntityList<T extends Entity> extends ArrayList<T> implements List<T
         if (other != null) {
             other.remove(elem);
         }
+        if (elem instanceof Coins) {
+            Optional<Coins> existing = this.stream()
+                    .filter(e -> e instanceof Coins)
+                    .map(e -> (Coins) e)
+                    .findFirst();
+            if (existing.isPresent()) {
+                existing.get().merge((Coins) elem);
+                return true;
+            }
+        }
         elem.setMemberOf(this);
         return super.add(elem);
     }
@@ -50,6 +61,17 @@ public class EntityList<T extends Entity> extends ArrayList<T> implements List<T
         if (other != null) {
             other.remove(elem);
         }
+        if (elem instanceof Coins) {
+            Optional<Coins> existing = this.stream()
+                    .filter(e -> e instanceof Coins)
+                    .map(e -> (Coins) e)
+                    .findFirst();
+            if (existing.isPresent()) {
+                existing.get().merge((Coins) elem);
+                return;
+            }
+        }
+        elem.setMemberOf(this);
         super.add(pos, elem);
     }
 

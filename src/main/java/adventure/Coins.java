@@ -4,17 +4,24 @@ package adventure;
  * Coins are a special kind of item that represent a collection of
  * coins.  They differ from other items in that they can be split and
  * merged.
+ * 
+ * TODO - Add a general 'AggregatedItem' superclass?
  */
 public class Coins extends Item {
     private int gold;
     private int silver;
     private int copper;
     
-    private static int counter = 1;
+    private static int sequenceNo = 1;
     
     public Coins(int gold, int silver, int copper) {
         super(generateLabel(), "a collection of coins", "coins", 
                 null, Item.TAKEABLE, null, null, null);
+        if (gold < 0 || silver < 0 || copper < 0 ||
+                gold + silver + copper == 0) {
+            throw new EntityException("Nonsensical coinage: " 
+                + gold + " " + silver + " " + copper);
+        }
         this.gold = gold;
         this.silver = silver;
         this.copper = copper;
@@ -32,9 +39,39 @@ public class Coins extends Item {
         return copper;
     }
     
-    // TODO override getName and getDescription to return a suitably
-    // vague description ... depending the number of each coin.  The
-    // player needs to count them to get an accurate answer.  
+    @Override
+    /**
+     * Describe the collection of coins.  To get an accurate
+     * count, the player needs to 'count' them.
+     */
+    public String getDescription() {
+        int nosCoins = gold + silver + copper;
+        if (nosCoins < 10) {
+            StringBuilder sb = new StringBuilder(
+                    nosCoins == 1 ? "just " : "a collection of ");
+            if (gold > 0) {
+                sb.append(gold + " gold");
+            }
+            if (silver > 0) {
+                if (gold != 0) {
+                    sb.append(copper == 0 ? ", " : " and ");
+                }
+                sb.append(silver + " silver");
+            }
+            if (copper > 0) {
+                if (gold + silver > 0) {
+                    sb.append(" and ");
+                }
+                sb.append(copper + " copper");
+            }
+            sb.append(nosCoins > 1 ? " coins" : "coin"); 
+            return sb.toString();
+        } else if (nosCoins < 20) {
+            return "roughly a handfull of coins";
+        } else {
+            return "a substantial number of coins";
+        }
+    }
     
     public void merge(Coins other) {
         if (this == other) {
@@ -48,6 +85,6 @@ public class Coins extends Item {
     }
 
     private static synchronized String generateLabel() {
-        return "coins-" + (counter++);
+        return "coins-" + (sequenceNo++);
     }
 }
