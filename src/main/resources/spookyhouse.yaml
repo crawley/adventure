@@ -34,7 +34,7 @@ locations:
     description: |
         the front of general store.
         Above the door is a large sign that says:    
-        "The Kantmantoo Emporium.  Prop. G.G. Dobbin."
+        "The Kantmantoo Grand Emporium.  Prop. G.G. Dobbin."
         in faded script.
 
   - label: shop
@@ -42,9 +42,14 @@ locations:
     name: the general store
     description: |
       you are standing at the counter of general store.
-      At the counter stands a middle-adged corpulent man in a dustcoat.
-      Behind him a number of aisles stretch to the back of the store.
-      The shelves stacked with various sized boxes of goods for sale.
+      At the counter stands a thin middle-aged man.
+      Behind him a aisles of shelves go to the back of the store.
+      The shelves are stacked with various sized boxes of goods for sale.
+    triggers:
+      - events: ENTERED EXITED
+        actions:
+          - verb: MESSAGE
+            message: A bell rings as you open the shop door
 
   - label: path
     type: PATH
@@ -325,14 +330,14 @@ exits:
     to: shopfront
     type: PATH
     forwards: n
-    backwards: w
+    backwards: s
     distance: 50
     
   - from: shopfront
     to: shop
-    type: PATH
+    type: DOORWAY
     forwards: n
-    backwards: w
+    backwards: s
     distance: 10
 
   - from: road
@@ -697,8 +702,21 @@ creatures:
     triggers:
       - events: ESCAPED
         actions: 
+          - verb: SAY
+            message: You are not getting my other kidney!
           - verb: MESSAGE
-            message: The unicorn says "You are not getting my other kidney!" and disappears.
+            message: The unicorn disappears.
+          - verb: DESTROY
+      - events: ATE
+        actions:
+         - verb: SAY
+           message: Not bad, but I'd prefer some candy.
+      - events: REFUSED
+        actions:
+          - verb: SAY
+            message: Are you trying to poison me?  I'm outa here!
+          - verb: MESSAGE
+            message: The unicorn disappears.
           - verb: DESTROY
   
   - label: dustbunny
@@ -729,6 +747,16 @@ creatures:
         actions:
           - verb: SET_NAME
             arg: a dead rat
+            
+  - label: shopkeeper
+    kind: NPC
+    name: the shopkeeper
+    species: commoner
+    description: |
+       the shopkeeper is a skinny man with grey hair and a receding hairline.
+       He wears a grey apron with a large pocket in the front.
+       A pencil is tucked behind his ear.
+    location: shop
 
 item_categories:
   - label: portable
@@ -1052,6 +1080,12 @@ items:
     location: pantry
     properties:
       - prop: int calories = 100
+      
+  - label: carrot
+    base: food
+    name: a carrot
+    description: a large juicy carrot
+    location: pantry
 
   - label: machette
     name: a rusty machette
@@ -1107,6 +1141,7 @@ items:
     properties:
       - prop: int ac = 11
       - prop: string type = light
+      - prop: string cost = 10gp
       
   - label: shield
     name: a small shield
@@ -1116,6 +1151,7 @@ items:
     properties:
       - prop: int ac = 2
       - prop: string type = shield
+      - prop: string cost = 10gp
                     
   - label: whetstone
     base: portable
@@ -1148,6 +1184,7 @@ items:
     properties:
       - prop: int ac = 11
       - prop: string type = light
+      - prop: string cost = 10gp
         
   - label: shield2
     name: a round wooden shield
@@ -1157,6 +1194,7 @@ items:
     properties:
       - prop: int ac = 2
       - prop: string type = shield
+      - prop: string cost = 10gp
 
   - label: armor3
     name: a suit of armor
@@ -1168,6 +1206,7 @@ items:
       - prop: int min_strength = 15
       - prop: string type = heavy
       - prop: boolean stealthy = N
+      - prop: string cost = 1500gp
 
   - coins: 0 0 2
     location: path

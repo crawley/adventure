@@ -5,6 +5,7 @@ import adventure.Exit;
 import adventure.Item;
 import adventure.Location;
 import adventure.Person;
+import adventure.Trigger.Event;
 
 public class GoAction implements Action {
 	
@@ -16,7 +17,8 @@ public class GoAction implements Action {
 
 	@Override
 	public int perform(Person actor, String[] args) {
-	    Exit exit = actor.getLocation().exit(direction);
+	    Location here = actor.getLocation();
+	    Exit exit = here.exit(direction);
 	    if (exit != null) {
 	        Item portal = exit.getPortal();
 	        if (portal != null && 
@@ -41,6 +43,7 @@ public class GoAction implements Action {
 	                    "You cannot enter " + Grammar.definiteName(loc)
 	                    + ": access to that area is blocked.");
 	        } else {
+	            here.trigger(Event.EXITED);
 	            actor.setLocation(loc);
 	            if (!actor.canSee()) {
 	                System.out.println(
@@ -50,6 +53,7 @@ public class GoAction implements Action {
 	                        "You are " + loc.getType().getPreposition()
 	                        + " " + loc.getName() + ".");
 	            }
+                loc.trigger(Event.ENTERED);
 	        }
 	        return 1;
 	    } else if (!actor.canSee()) {
