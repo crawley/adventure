@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 import adventure.actions.ActionResult;
+import adventure.actions.Grammar;
 import adventure.actions.ActionResult.Outcome;
 
 public class Location extends Entity {
@@ -17,7 +18,7 @@ public class Location extends Entity {
     public enum LocationType {
         ROOM("in"), PASSAGEWAY("in"), PLATFORM("on"), STAIRS("on"),
         PATH("on"), FRONT("in front of"), BEHIND("behind"),
-        AREA1("in"), AREA2("on");
+        AREA1("in"), AREA2("on"), SHOP("in");
         
         private final String preposition;
         
@@ -173,5 +174,22 @@ public class Location extends Entity {
                 .filter((e) -> e.matchesDirection(direction))
                 .findFirst()
                 .orElse(null);
+    }
+
+    public void describe() {
+        boolean firstItem = true;
+        for (Item item: items) {
+            if (!item.isHidden()) {
+                if (firstItem) {
+                    System.out.println("You can see the following items: ");
+                    firstItem = false;
+                }
+                System.out.println(
+                        "  " + item.getAbbrev() + ": " + item.getName());
+            }
+        }
+        if (this.getDescription() != null) {
+            System.out.println("This is " + Grammar.indefiniteDescription(this));
+        }
     }
  }

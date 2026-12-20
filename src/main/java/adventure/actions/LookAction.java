@@ -23,21 +23,7 @@ public class LookAction implements Action {
 	            return 0;
 	        }
 	        actor.showLocationAndActors();
-	        List<Item> items = here.getItems();
-	        boolean firstItem = true;
-	        for (Item item: items) {
-	            if (!item.isHidden()) {
-	                if (firstItem) {
-	                    System.out.println("You can see the following items: ");
-	                    firstItem = false;
-	                }
-	                System.out.println(
-	                        "  " + item.getAbbrev() + ": " + item.getName());
-	            }
-	        }
-	        if (here.getDescription() != null) {
-	            System.out.println("This is " + Grammar.indefiniteDescription(here));
-	        }
+	        here.describe();
 	    } else {
 	        Direction[] directions;
 	        

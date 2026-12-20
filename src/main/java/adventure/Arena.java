@@ -59,8 +59,8 @@ public class Arena {
 	
 	public void makeExit(ExitType type, String fromLabel, String toLabel, 
 	        Item portal, String directions, int distance, String description) {
-		Location fromLoc = parseLocation(fromLabel);
-		Location toLoc = parseLocation(toLabel);
+		Location fromLoc = parseLocationReference(fromLabel);
+		Location toLoc = parseLocationReference(toLabel);
         Direction[] dirs = parseDirections(directions);
         Vista exit = new Exit(type, dirs, portal, toLoc, distance, description);
         fromLoc.addVista(exit);
@@ -97,7 +97,7 @@ public class Arena {
 	private void placeAtLocation(Item item, String location) {
 	    if (location != null) {
             String[] parts = location.split("#", 2);
-            Location loc = parseLocation(parts[0]);
+            Location loc = parseLocationReference(parts[0]);
             if (parts.length == 1) {
                 loc.addItem(item);
             } else {
@@ -119,7 +119,7 @@ public class Arena {
 	        String name, String abbrev, String description, long flags, 
 	        Category base, List<Trigger> triggers, PropertySet props, 
 	        Species species, List<Skill> skills) { 
-	    Location loc = parseLocation(location);
+	    Location loc = parseLocationReference(location);
 	    Actor.Kind actorKind = Actor.Kind.valueOf(kind);
 	    Stats stats = species.getStatsBlock().toStats(); 
 	    Actor actor = switch (actorKind) {
@@ -147,10 +147,10 @@ public class Arena {
 	    allActors.put(label, actor);
 	}
 	
-	private Location parseLocation(String location) {
-	    Location loc = allLocations.get(location);
+	private Location parseLocationReference(Object data) {
+	    Location loc = allLocations.get(data);
         if (loc == null) {
-            throw new ArenaException("location '" + location + "' not found");
+            throw new ArenaException("location '" + data + "' not found");
         }
         return loc;
     }
@@ -184,55 +184,8 @@ public class Arena {
 
 		List<Object> locations = (List<Object>) loaded.get("locations");
 		for (Object data: locations) {
-			Map<String, Object> locData = (Map<String, Object>) data;
-			String label = getString(locData, "label");
-			String name = getString(locData, "name");
-            String abbrev = getOptString(locData, "abbrev");
-            String description = getString(locData, "description");
-            long flags = parseFlags(
-                    getOptString(locData, "flags"), "location", 
-                    Location.LOCATION_FLAGS);
-            if (arena.allLocations.get(label) != null) {
-	            throw new ArenaException(
-	                    "location '" + label + "' already exists");
-	        }
-            LocationType kind = 
-                    LocationType.valueOf(getString(locData, "type"));
-            Category base = parseBaseReference(locData);
-            List<Trigger> triggers = parseTriggers(locData);
-            PropertySet properties = parseProperties(locData);
-            Location location = 
-                    new Location(kind, label, name, abbrev, description, flags, 
-                            base, triggers, properties);
-	        
-	        List<Map<String, Object>> wallData = 
-	                (List<Map<String, Object>>) locData.get("walls");
-	        if (wallData != null) {
-	            for (Map<String, Object> wall: wallData) {
-	                location.addVista(
-	                        new Wall(Direction.valueOf(
-	                                getString(wall, "direction")),
-	                                getString(wall, "name"), 
-	                                getString(wall, "description"),
-	                                getOptBoolean(wall, "far", false)));
-	            }
-	        }
-
-	        List<Map<String, Object>> vistaData = 
-	                (List<Map<String, Object>>) locData.get("vistas");
-	        if (vistaData != null) {
-	            for (Map<String, Object> vista: vistaData) {
-	                Direction[] directions = 
-	                        parseDirections(getString(vista, "direction"));
-	                for (Direction direction: directions) {
-	                    location.addVista(
-	                            new Vista(direction, 
-	                                    getString(vista, "description"),
-	                                    getOptBoolean(vista, "far", false)));
-	                }
-	            }
-	        }
-	        arena.allLocations.put(label, location);
+		    Location location = parseLocation(data);
+	        arena.allLocations.put(location.getLabel(), location);
 		}
 		
         List<Object> exits = (List<Object>) loaded.get("exits");
@@ -319,6 +272,60 @@ public class Arena {
 	    
 		return arena;
 	}
+	
+	@SuppressWarnings("unchecked")
+    private static Location parseLocation(Object data) {
+	    Map<String, Object> locData = (Map<String, Object>) data;
+	    String label = getString(locData, "label");
+	    String name = getString(locData, "name");
+	    String abbrev = getOptString(locData, "abbrev");
+	    String description = getString(locData, "description");
+	    long flags = parseFlags(
+	            getOptString(locData, "flags"), "location", 
+	            Location.LOCATION_FLAGS);
+	    LocationType kind = 
+	            LocationType.valueOf(getString(locData, "type"));
+	    Category base = parseBaseReference(locData);
+	    List<Trigger> triggers = parseTriggers(locData);
+	    PropertySet properties = parseProperties(locData);
+	    
+	    Location location = switch (kind) {
+	    case SHOP -> new Shop(kind, label, name, abbrev, description, 
+	            flags, base, triggers, properties);
+	    default -> new Location(kind, label, name, abbrev, description, 
+	            flags, base, triggers, properties);
+	    };
+
+	    List<Map<String, Object>> wallData = 
+	            (List<Map<String, Object>>) locData.get("walls");
+	    if (wallData != null) {
+	        for (Map<String, Object> wall: wallData) {
+	            location.addVista(
+	                    new Wall(Direction.valueOf(
+	                            getString(wall, "direction")),
+	                            getString(wall, "name"), 
+	                            getString(wall, "description"),
+	                            getOptBoolean(wall, "far", false)));
+	        }
+	    }
+
+	    List<Map<String, Object>> vistaData = 
+	            (List<Map<String, Object>>) locData.get("vistas");
+	    if (vistaData != null) {
+	        for (Map<String, Object> vista: vistaData) {
+	            Direction[] directions = 
+	                    parseDirections(getString(vista, "direction"));
+	            for (Direction direction: directions) {
+	                location.addVista(
+	                        new Vista(direction, 
+	                                getString(vista, "description"),
+	                                getOptBoolean(vista, "far", false)));
+	            }
+	        }
+	    }
+	    return location;
+	}
+
 
     private static List<Skill> parseSkills(Map<String, Object> creatureData) {
         String skillsStr = (String) getOptString(creatureData, "skills");

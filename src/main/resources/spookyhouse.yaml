@@ -29,16 +29,16 @@ locations:
     description: the town square of Kanmantoo
     
   - label: shopfront
-    type: PATH
+    type: FRONT
     name: the general store
     description: |
-        the front of general store.
+        the general store.
         Above the door is a large sign that says:    
         "The Kantmantoo Grand Emporium.  Prop. G.G. Dobbin."
         in faded script.
 
   - label: shop
-    type: ROOM
+    type: SHOP
     name: the general store
     description: |
       you are standing at the counter of general store.
@@ -336,8 +336,8 @@ exits:
   - from: shopfront
     to: shop
     type: DOORWAY
-    forwards: n
-    backwards: s
+    forwards: n i
+    backwards: s o
     distance: 10
 
   - from: road
@@ -824,6 +824,9 @@ item_categories:
   - label: clothing
     base: wearable
     
+  - label: equipment
+    base: portable
+    
   - label: fixture
   
   - label: furniture
@@ -916,7 +919,7 @@ items:
         abbrev: knife
         description: a small kitchen knife with a wooden handle.
       - label: canopener
-        base: portable
+        base: equipment
         name: a can opener
         description: a rusty can opener
     
@@ -951,7 +954,7 @@ items:
             message: Under the doormat you see a key
               
   - label: doorkey
-    base: portable
+    base: equipment
     name: a shiny key
     abbrev: key
     location: porch
@@ -985,7 +988,7 @@ items:
           - coins: 3 7 11
 
   - label: chestkey
-    base: portable
+    base: equipment
     name: a rusty iron key
     abbrev: key
     location: sitting
@@ -1154,20 +1157,15 @@ items:
       - prop: string cost = 10gp
                     
   - label: whetstone
-    base: portable
+    base: equipment
     name: a whetstone
     description: a whetstone for sharpening edged tools and weapons
     location: inshed
     properties:
       - prop: boolean sharpener = Y
-    
-  - label: spade
-    base: portable
-    name: a long handled spade
-    location: inshed
- 
+     
   - label: sprayer
-    base: portable
+    base: equipment
     name: a hand operated garden sprayer
     location: inshed
     
@@ -1185,6 +1183,7 @@ items:
       - prop: int ac = 11
       - prop: string type = light
       - prop: string cost = 10gp
+      - prop: boolean hidden = Y
         
   - label: shield2
     name: a round wooden shield
@@ -1195,6 +1194,7 @@ items:
       - prop: int ac = 2
       - prop: string type = shield
       - prop: string cost = 10gp
+      - prop: boolean hidden = Y
 
   - label: armor3
     name: a suit of armor
@@ -1207,6 +1207,41 @@ items:
       - prop: string type = heavy
       - prop: boolean stealthy = N
       - prop: string cost = 1500gp
+      - prop: boolean hidden = Y
+      
+  - label: spade
+    base: equipment
+    name: a long handled spade
+    location: shop
+    properties:
+      - prop: string cost = 2sp
+      - prop: boolean hidden = Y
+      
+  - label: pickaxe
+    base: equipment
+    name: a pickaxe
+    location: shop
+    properties:
+      - prop: string cost = 2sp
+      - prop: boolean hidden = Y
+          
+  - label: pan
+    base: equipment
+    name: a prospecting pan
+    location: shop
+    description: an shallow iron pan with a flat bottom and sloping sides
+    properties:
+      - prop: string cost = 2sp
+      - prop: boolean hidden = Y
+      
+  - label: waterbottle
+    base: equipment
+    name: a large water bottle
+    location: shop
+    description: a one quart water bottle with a shoulder strap.
+    properties:
+      - prop: string cost = 2cp
+      - prop: boolean hidden = Y
 
   - coins: 0 0 2
     location: path
