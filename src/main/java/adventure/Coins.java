@@ -23,7 +23,7 @@ public class Coins extends Item {
                 null, Item.TAKEABLE, null, null, null);
         if (gold < 0 || silver < 0 || copper < 0 ||
                 gold + silver + copper == 0) {
-            throw new EntityException("Nonsensical coinage: " 
+            throw new IllegalArgumentException("Nonsensical coinage: " 
                 + gold + " " + silver + " " + copper);
         }
         this.gold = gold;
@@ -45,6 +45,10 @@ public class Coins extends Item {
     
     public int getCount() {
         return gold + silver + copper;
+    }
+        
+    public boolean isCounted() {
+        return this.counted;
     }
     
     public void counted() {
@@ -84,7 +88,7 @@ public class Coins extends Item {
         }
         if (silver > 0) {
             if (gold != 0) {
-                sb.append(copper == 0 ? ", " : " and ");
+                sb.append(copper != 0 ? ", " : " and ");
             }
             sb.append(silver + " silver");
         }
@@ -94,7 +98,7 @@ public class Coins extends Item {
             }
             sb.append(copper + " copper");
         }
-        sb.append(nosCoins > 1 ? " coins" : "coin"); 
+        sb.append(nosCoins > 1 ? " coins" : " coin"); 
         return sb.toString();
     }
     
@@ -210,6 +214,14 @@ public class Coins extends Item {
         return true;
     }
     
+    /**
+     * Subtract coins from this object, returning them as a new Coins
+     * object.
+     * 
+     * @param money array giving the counts of each denomination to be subtracted
+     * 
+     * @return a new Coins object to represent the coins subtracted.
+     */
     private Coins deduct(int[] money) {
         if (money[0] < 0 || money[1] < 0 || money[2] < 0) {
             throw new IllegalArgumentException("Negative # of coins");

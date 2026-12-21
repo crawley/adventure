@@ -153,10 +153,20 @@ public class Item extends Entity {
         return (getFlags() & HAS_STATE_FLAGS) != 0;
     }
     
+    /**
+     * Return true if this is a CompositeItem that currently contains a Coins object.
+     * 
+     * @return
+     */
     public boolean isPurse() {
         return false;
     }
     
+    /**
+     * Search this item for a "purse" as defined by isPurse.
+     * 
+     * @return the first "purse" found.
+     */
     public CompositeItem getPurse() {
         return null;
     }
