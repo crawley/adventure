@@ -153,6 +153,14 @@ public class Item extends Entity {
         return (getFlags() & HAS_STATE_FLAGS) != 0;
     }
     
+    public boolean isPurse() {
+        return false;
+    }
+    
+    public CompositeItem getPurse() {
+        return null;
+    }
+    
     public ActionResult moveItem() {
         if (this.isMoveable()) {
             return new ActionResult(Outcome.SUCCESS, 1);

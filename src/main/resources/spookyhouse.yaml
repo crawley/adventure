@@ -757,6 +757,13 @@ creatures:
        He wears a grey apron with a large pocket in the front.
        A pencil is tucked behind his ear.
     location: shop
+    wears:
+      - label: moneypouch
+        kind: CONTAINER
+        base: portable
+        name: a leather money pouch
+        contents:
+          - coins: 500 100 100
 
 item_categories:
   - label: portable

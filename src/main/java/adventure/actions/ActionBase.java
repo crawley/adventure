@@ -12,6 +12,7 @@ import adventure.Direction;
 import adventure.Entity;
 import adventure.Item;
 import adventure.Person;
+import adventure.Shop;
 import adventure.actions.ActionResult.Outcome;
 
 public abstract class ActionBase implements Action {
@@ -19,7 +20,7 @@ public abstract class ActionBase implements Action {
     protected enum Context {
         ITEMS_WORN, ITEMS_HELD, ITEMS_ON_FLOOR, ITEMS_ON_WALLS, 
         WALLS, PORTALS, 
-        ACTORS_HERE, ACTORS_ANYWHERE;
+        ACTORS_HERE, ACTORS_ANYWHERE, ITEMS_FOR_SALE;
         
         public List<Item> items(Person actor) {
             switch (this) {
@@ -36,6 +37,10 @@ public abstract class ActionBase implements Action {
             case PORTALS: 
                 return actor.canSee() ? 
                     actor.getLocation().portalItems() : Collections.emptyList();
+            case ITEMS_FOR_SALE:
+                return (actor.getLocation() instanceof Shop) ?
+                    ((Shop) actor.getLocation()).itemsForSale() :
+                        Collections.emptyList();
             default: 
                 return Collections.emptyList();
             }

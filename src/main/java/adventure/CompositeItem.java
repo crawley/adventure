@@ -32,4 +32,24 @@ public class CompositeItem extends Item {
     public void removeItem(Item item) {
         contents.remove(item);
     }
+    
+    public Coins getCoins() {
+        return contents.stream()
+                .filter(i -> i instanceof Coins)
+                .map(i -> ((Coins) i))
+                .findFirst().orElse(null);
+    }
+    
+    public boolean isPurse() {
+        return getCoins() != null;
+    }
+    
+    public CompositeItem getPurse() {
+        for (Item item: contents) {
+            if (item.isPurse()) {
+                return (CompositeItem) item;
+            }
+        }
+        return null;
+    }
 }

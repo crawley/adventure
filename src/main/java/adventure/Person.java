@@ -132,6 +132,30 @@ public class Person extends Actor {
         }
         return new Item[] {mainArmor, shield};
     }
+    
+    private CompositeItem getPurse() {
+        for (Item item: itemsWorn) {
+            if (item.isPurse()) {
+                return (CompositeItem) item;
+            } else {
+                CompositeItem res = item.getPurse();
+                if (res != null) {
+                    return res;
+                }
+            }
+        }
+        for (Item item: itemsInHand) {
+            if (item.isPurse()) {
+                return (CompositeItem) item;
+            } else {
+                CompositeItem res = item.getPurse();
+                if (res != null) {
+                    return res;
+                }
+            }
+        }
+        return null;
+    }
 
     public ActionResult unwearItem(Item item) {
         if (itemsInHand.size() >= NOS_HANDS) {
@@ -237,7 +261,39 @@ public class Person extends Actor {
             return new ActionResult(Outcome.NOT_APPLICABLE);
         }
     }
-    
+
+    public ActionResult buyItem(Item item) {
+        Location here = this.getLocation();
+        if (!(here instanceof Shop)) {
+            return new ActionResult(Outcome.NOT_POSSIBLE,
+                    "you are not is a shop");
+        }
+        Shop shop = (Shop) here;
+        if (!shop.itemsForSale().contains(item)) {
+            return new ActionResult(Outcome.NOT_POSSIBLE,
+                    "the " + item.getAbbrev() + " is not for sale");
+        }
+        Person shopKeeper = shop.getShopKeeper();
+        if (shopKeeper.getLocation() != here) {
+            return new ActionResult(Outcome.NOT_POSSIBLE,
+                    "the shopkeeper is not here");
+        }
+        if (shopKeeper.isDead()) {
+            return new ActionResult(Outcome.NOT_POSSIBLE,
+                    "the shopkeeper is dead");
+        }
+        int cost = Coins.toPennies(item.getProperty("cost").stringValue());
+        int available = getPurse().getCoins().toPennies();
+        if (cost > available) {
+            return new ActionResult(Outcome.NOT_POSSIBLE,
+                    "you don't have enough money to buy the "
+                    + item.getAbbrev());
+        }
+        Coins.transfer(getPurse(), shopKeeper.getPurse(), cost);
+        getItemsInHand().add(item);
+        return new ActionResult(Outcome.SUCCESS, 2);
+    }
+        
     public ActionResult pet(Actor creature) {
         if (creature.getKind() != Kind.PET) {
             return new ActionResult(Outcome.NOT_APPLICABLE);
