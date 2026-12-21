@@ -160,7 +160,7 @@ public class Coins extends Item {
         return toPennies(toMoney(str));
     }
     
-    private static int toPennies(int[] money) {
+    static int toPennies(int[] money) {
         return money[0] * 240 + money[1] * 12 + money[2];
     }
 
@@ -185,8 +185,10 @@ public class Coins extends Item {
         Coins fromCoins = from.getCoins();
         Coins toCoins = to.getCoins();
         
-        if (fromCoins.toPennies() < amount) {
-            throw new IllegalArgumentException("Not enough money in 'from' purse");
+        if (amount <= 0) {
+            throw new IllegalArgumentException("amount zero or negative");
+        } else if (fromCoins.toPennies() < amount) {
+            throw new IllegalArgumentException("not enough money in 'from' purse");
         } else if (fromCoins.toPennies() == amount) {
             // Due to the special behavior of EntityList with Coins items, this will
             // 1) add all coins in 'fromCoins' to 'toCoins', 2) remove `fromCoins'
@@ -247,7 +249,7 @@ public class Coins extends Item {
             // We will needs some change
             if (remaining < 12 && coins.getSilver() - money[1] > 0) {
                 money[1]++;
-            } else if (remaining < 240 && coins.getGold() - money[1] > 0) {
+            } else if (remaining < 240 && coins.getGold() - money[0] > 0) {
                 money[0]++;
             } else {
                 throw new AssertionError("Ooops");

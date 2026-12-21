@@ -2,7 +2,11 @@ package adventure;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
+
+import adventure.Item.ItemKind;
 
 class CoinsTest {
 
@@ -90,5 +94,96 @@ class CoinsTest {
         assertEquals(coins.getName(), "21 gold and 33 silver coins");
         assertEquals(coins.getDescription(), 
                 "a collection of 21 gold and 33 silver coins");
+    }
+    
+    @Test
+    void testTransfer() {
+        CompositeItem purse1 = 
+                new CompositeItem("purse1", "purse one", "purse", 
+                        null, 0, null, null, null, ItemKind.CONTAINER);
+        CompositeItem purse2 = 
+                new CompositeItem("purse2", "purse one", "purse", 
+                        null, 0, null, null, null, ItemKind.CONTAINER);
+        purse1.addItem(new Coins(1, 2, 3));
+        purse2.addItem(new Coins(100, 200, 300));
+        assertTrue(purse1.isPurse());
+        assertTrue(purse2.isPurse());
+        assertEquals(purse1.getCoins().toPennies(), 267);
+        assertEquals(purse2.getCoins().toPennies(), 26700);
+        
+        assertTrue(Coins.transfer(purse1, purse2, 123));
+        
+        Coins coins1 = purse1.getCoins();
+        Coins coins2 = purse2.getCoins();
+        
+        assertEquals(coins1.toPennies(), 267 - 123);
+        assertEquals(coins2.toPennies(), 26700 + 123);
+        assertEquals(coins1.getGold() + coins2.getGold(), 101);
+        assertEquals(coins1.getSilver() + coins2.getSilver(), 202);
+        assertEquals(coins1.getCopper() + coins2.getCopper(), 303);
+        
+        Exception ex = assertThrowsExactly(IllegalArgumentException.class, () -> {
+            Coins.transfer(purse1, purse2, -1);
+        });
+        assertEquals(ex.getMessage(), "amount zero or negative");
+        
+        ex = assertThrowsExactly(IllegalArgumentException.class, () -> {
+            Coins.transfer(purse1, purse2, 999);
+        });
+        assertEquals(ex.getMessage(), "not enough money in 'from' purse");
+    }
+    
+    @Test
+    void testTransfer2() {
+        record TestData (
+                int g1, int s1, int c1, 
+                int g2, int s2, int c2,
+                int amount, boolean succeed, boolean emptied) {
+        }
+        
+        TestData[] tests = new TestData[] {
+                new TestData(1, 2, 3, 100, 100, 100, 2, true, false),
+                new TestData(1, 2, 3, 100, 100, 100, 12, true, false),
+                new TestData(1, 2, 3, 100, 100, 100, 253, true, false),
+                new TestData(1, 0, 1, 100, 100, 100, 241, true, true),
+        };
+        
+        int count = 1;
+        for (TestData data: tests) {
+            CompositeItem purse1 = 
+                    new CompositeItem("purse-" + count++, "purse one", "purse", 
+                            null, 0, null, null, null, ItemKind.CONTAINER);
+            CompositeItem purse2 = 
+                    new CompositeItem("purse-" + count++, "purse two", "purse", 
+                            null, 0, null, null, null, ItemKind.CONTAINER);
+            purse1.addItem(new Coins(data.g1, data.s1, data.c1));
+            purse2.addItem(new Coins(data.g2, data.s2, data.c2));
+
+            int pennies1 = purse1.getCoins().toPennies();
+            int pennies2 = purse2.getCoins().toPennies();
+
+            boolean success = Coins.transfer(purse1, purse2, data.amount);
+            assertEquals(success, data.succeed);
+
+            Coins coins1 = purse1.getCoins();
+            Coins coins2 = purse2.getCoins();
+            if (success) {
+                assertEquals(coins1 == null, data.emptied);
+                int[] money1 = (coins1 == null) ? new int[3] : coins1.toMoney();
+                int[] money2 = coins2.toMoney();
+                assertEquals(Coins.toPennies(money1), pennies1 - data.amount);
+                assertEquals(Coins.toPennies(money2), pennies2 + data.amount);
+                assertEquals(money1[0] + money2[0], data.g1 + data.g2);
+                assertEquals(money1[1] + money2[1], data.s1 + data.s2);
+                assertEquals(money1[2] + money2[2], data.c1 + data.c2);
+            } else {
+                assertEquals(coins1.getGold(), data.g1);
+                assertEquals(coins2.getGold(), data.g2);
+                assertEquals(coins1.getSilver(), data.s1);
+                assertEquals(coins2.getSilver(), data.s2);
+                assertEquals(coins1.getCopper(), data.c1);
+                assertEquals(coins2.getCopper(), data.c2);
+            }
+        }    
     }
 }
