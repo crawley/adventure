@@ -273,12 +273,16 @@ public class Person extends Actor {
             return new ActionResult(Outcome.NOT_POSSIBLE,
                     "the " + item.getAbbrev() + " is not for sale");
         }
-        Person shopKeeper = shop.getShopKeeper();
-        if (shopKeeper.getLocation() != here) {
+        Person shopkeeper = shop.getShopkeeper();
+        if (shopkeeper == null) {
+            return new ActionResult(Outcome.NOT_POSSIBLE,
+                    "there is no shopkeeper");
+        }
+        if (shopkeeper.getLocation() != here) {
             return new ActionResult(Outcome.NOT_POSSIBLE,
                     "the shopkeeper is not here");
         }
-        if (shopKeeper.isDead()) {
+        if (shopkeeper.isDead()) {
             return new ActionResult(Outcome.NOT_POSSIBLE,
                     "the shopkeeper is dead");
         }
@@ -289,7 +293,7 @@ public class Person extends Actor {
                     "you don't have enough money to buy the "
                     + item.getAbbrev());
         }
-        Coins.transfer(getPurse(), shopKeeper.getPurse(), cost);
+        Coins.transfer(getPurse(), shopkeeper.getPurse(), cost);
         getItemsInHand().add(item);
         return new ActionResult(Outcome.SUCCESS, 2);
     }

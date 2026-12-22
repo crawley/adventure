@@ -16,7 +16,7 @@ public class BuyAction extends ActionBase {
         Item item = null;
         try {
             String[] words = parseOne(args);
-            item = resolveItem(actor, words[0], Context.ITEMS_FOR_SALE);
+            item = resolveItem(actor, words[0], true, Context.ITEMS_FOR_SALE);
             res = actor.buyItem(item);
             if (res.isSuccess()) {
                 System.out.println("You " + getParticiple() + " " 

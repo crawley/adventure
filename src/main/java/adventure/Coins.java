@@ -124,7 +124,7 @@ public class Coins extends Item {
      * @return the array, with GPs in slot 0, SPs in slot 1 and CPs in slot 2. 
      */
     public static int[] toMoney(String str) {
-        Matcher matcher = Pattern.compile("^\\s*(\\d+{GP,SP,CP}\\s*)+$").matcher(str);
+        Matcher matcher = Pattern.compile("^\\s*(\\d+(?:GP|SP|CP)\\s*)+$").matcher(str);
         
         if (!matcher.matches()) {
             new IllegalArgumentException("Unrecognized money value '" + str + "'");

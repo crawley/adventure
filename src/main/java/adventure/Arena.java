@@ -119,7 +119,7 @@ public class Arena {
 	        String name, String abbrev, String description, long flags, 
 	        Category base, List<Trigger> triggers, PropertySet props, 
 	        Species species, List<Skill> skills) { 
-	    Location loc = parseLocationReference(location);
+	    Location loc = location == null ? null : parseLocationReference(location);
 	    Actor.Kind actorKind = Actor.Kind.valueOf(kind);
 	    Stats stats = species.getStatsBlock().toStats(); 
 	    Actor actor = switch (actorKind) {
@@ -182,9 +182,30 @@ public class Arena {
 		parseCategories(loaded, "actor_categories", Category.Kind.ACTOR);
 		parseCategories(loaded, "item_categories", Category.Kind.ITEM);
 
+        List<Object> genera = (List<Object>) loaded.get("genera");
+        for (Object data: genera) {
+            Map<String, Object> speciesData = (Map<String, Object>) data;
+            String name = getString(speciesData, "species");
+            StatsBlock statsBlock = new StatsBlock(
+                    getInteger(speciesData, "str"),
+                    getInteger(speciesData, "dex"),
+                    getInteger(speciesData, "cha"),
+                    getInteger(speciesData, "wis"),
+                    getInteger(speciesData, "int"),
+                    getInteger(speciesData, "con"),
+                    getFloat(speciesData, "cr"),
+                    Dice.valueOf(getString(speciesData, "damage")),
+                    getInteger(speciesData, "attack"),
+                    getInteger(speciesData, "ac"),
+                    getInteger(speciesData, "hp"),
+                    getInteger(speciesData, "xp"));
+            Species species = new Species(name, statsBlock);
+            arena.allSpecies.put(name, species);
+        }
+
 		List<Object> locations = (List<Object>) loaded.get("locations");
 		for (Object data: locations) {
-		    Location location = parseLocation(data);
+		    Location location = parseLocation(arena, data);
 	        arena.allLocations.put(location.getLabel(), location);
 		}
 		
@@ -213,52 +234,10 @@ public class Arena {
 		}
 				
 	    arena.parseItems(loaded);
-	    
-	    List<Object> genera = (List<Object>) loaded.get("genera");
-	    for (Object data: genera) {
-	        Map<String, Object> speciesData = (Map<String, Object>) data;
-	        String name = getString(speciesData, "species");
-	        StatsBlock statsBlock = new StatsBlock(
-	                getInteger(speciesData, "str"),
-	                getInteger(speciesData, "dex"),
-	                getInteger(speciesData, "cha"),
-	                getInteger(speciesData, "wis"),
-	                getInteger(speciesData, "int"),
-                    getInteger(speciesData, "con"),
-                    getFloat(speciesData, "cr"),
-	                Dice.valueOf(getString(speciesData, "damage")),
-	                getInteger(speciesData, "attack"),
-	                getInteger(speciesData, "ac"),
-	                getInteger(speciesData, "hp"),
-	                getInteger(speciesData, "xp"));
-            Species species = new Species(name, statsBlock);
-            arena.allSpecies.put(name, species);
-	    }
-	    
+	    	    
 	    List<Object> creatures = (List<Object>) loaded.get("creatures");
 	    for (Object data: creatures) {
-	        Map<String, Object> creatureData = (Map<String, Object>) data;
-	        long flags = parseFlags(
-                    getOptString(creatureData, "flags"), "actor", 
-                    Actor.ACTOR_FLAGS);
-	        List<Trigger> triggers = parseTriggers(creatureData);
-	        PropertySet props = parseProperties(creatureData);
-	        Category base = parseBaseReference(creatureData);
-	        List<Skill> skills = parseSkills(creatureData);
-            Species species = arena.allSpecies.get(getString(creatureData, "species"));
-	        arena.makeActor(
-	                getString(creatureData, "label"), 
-	                getString(creatureData, "kind"), 
-	                getString(creatureData, "location"), 
-	                getString(creatureData, "name"), 
-	                getOptString(creatureData, "abbrev"), 
-	                getOptString(creatureData, "description"),
-	                flags,
-                    base,
-	                triggers,
-	                props,
-	                species,
-	                skills);
+	        parseActor(arena, data);
 	    }
 	    
 	    List<Object> associationData = (List<Object>) loaded.get("associations");
@@ -274,7 +253,33 @@ public class Arena {
 	}
 	
 	@SuppressWarnings("unchecked")
-    private static Location parseLocation(Object data) {
+	private static Entity parseActor(Arena arena, Object data) {
+	    Map<String, Object> creatureData = (Map<String, Object>) data;
+        long flags = parseFlags(
+                getOptString(creatureData, "flags"), "actor", 
+                Actor.ACTOR_FLAGS);
+        List<Trigger> triggers = parseTriggers(creatureData);
+        PropertySet props = parseProperties(creatureData);
+        Category base = parseBaseReference(creatureData);
+        List<Skill> skills = parseSkills(creatureData);
+        Species species = arena.allSpecies.get(getString(creatureData, "species"));
+        return arena.makeActor(
+                getString(creatureData, "label"), 
+                getString(creatureData, "kind"), 
+                getOptString(creatureData, "location"), 
+                getString(creatureData, "name"), 
+                getOptString(creatureData, "abbrev"), 
+                getOptString(creatureData, "description"),
+                flags,
+                base,
+                triggers,
+                props,
+                species,
+                skills);
+	}
+	
+	@SuppressWarnings("unchecked")
+    private static Location parseLocation(Arena arena, Object data) {
 	    Map<String, Object> locData = (Map<String, Object>) data;
 	    String label = getString(locData, "label");
 	    String name = getString(locData, "name");
@@ -295,6 +300,15 @@ public class Arena {
 	    default -> new Location(kind, label, name, abbrev, description, 
 	            flags, base, triggers, properties);
 	    };
+	    
+	    if (kind == LocationType.SHOP) {
+	        Object keeperData = locData.get("shopkeeper");
+	        if (keeperData != null) {
+	            Person shopkeeper = (Person) parseActor(arena, keeperData);
+	            ((Shop) location).setShopkeeper(shopkeeper);
+	            shopkeeper.setLocation(location);
+	        }
+	    }
 
 	    List<Map<String, Object>> wallData = 
 	            (List<Map<String, Object>>) locData.get("walls");

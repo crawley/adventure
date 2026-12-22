@@ -6,7 +6,7 @@ import adventure.actions.Grammar;
 
 public class Shop extends Location {
     
-    private Person shopKeeper;
+    private Person shopkeeper;
 
     public Shop(LocationType type, String label, String name, String abbrev, String description, long flags,
             Category base, List<Trigger> triggers, PropertySet properties) {
@@ -41,16 +41,15 @@ public class Shop extends Location {
     
     public List<Item> itemsForSale() {
         return getItems().stream()
-                .filter(i -> i.isHidden())
                 .filter(i -> i.getProperty("cost") != null)
                 .toList();
     }
 
-    public Person getShopKeeper() {
-        return shopKeeper;
+    public Person getShopkeeper() {
+        return shopkeeper;
     }
 
-    public void setShopKeeper(Person shopKeeper) {
-        this.shopKeeper = shopKeeper;
+    public void setShopkeeper(Person shopkeeper) {
+        this.shopkeeper = shopkeeper;
     }
 }

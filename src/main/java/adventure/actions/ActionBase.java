@@ -190,7 +190,13 @@ public abstract class ActionBase implements Action {
 
     protected Item resolveItem(Person actor, String word, Context ...contexts)
             throws ActionException {
-        List<Item> items = resolveItems(word, actor, contexts);
+        return resolveItem(actor, word, false, contexts);
+    }
+    
+    protected Item resolveItem(Person actor, String word, 
+            boolean includeHidden, Context ...contexts)
+            throws ActionException {
+        List<Item> items = resolveItems(word, actor, includeHidden, contexts);
         return checkUnique(actor, items, word, wordsForContexts(contexts));
     }
     
@@ -246,28 +252,40 @@ public abstract class ActionBase implements Action {
     }
 
     /**
-     * Resolve an item designator.  This is either an item abbreviation
-     * or an abbreviation and a numeric ordinal separated by a '#' character.
+     * Resolve an item designator in one or more contexts.  This is either an item 
+     * abbreviation or an abbreviation and a numeric ordinal separated by a '#' character.
      * 
-     * In the former case, the result is all items in the lists that have the
+     * In the former case, the result is all items in the contexts that have the
      * given abbreviation.
      * 
      * In the latter case, the result is the nth element of the filtered list, 
      * where 1 denoting the first element, etc.  If the ordinal part is 
      * empty, non-numeric or out of range, an empty list is returned. 
      * 
-     * @param word A word denoting one or more items to processed.
-     * @param list One or more item lists to resolve the item
+     * @param the actor for resolving items held, worn, etc.
+     * @param word A word denoting one or more items to be resolved.
+     * @param includeHidden If true, include hidden items as candidates
+     * @param contexts The contexts to search for the items
+     * 
      * @return A list of the items that 'word' resolved to.
      */
     public static List<Item> resolveItems(
-            String word, Person actor, Context ...contexts ) {
+            String word, Person actor, boolean includeHidden, Context ...contexts ) {
         List<List<Item>> lists = Arrays.stream(contexts)
                 .map((c) -> c.items(actor))
                 .toList();
-        return doResolve(word, lists,
-                (i, w) -> i.getAbbrev().equals(w) && !i.isHidden());
+        return includeHidden ? 
+                doResolve(word, lists,
+                        (i, w) -> i.getAbbrev().equals(w)) :
+                doResolve(word, lists,
+                        (i, w) -> i.getAbbrev().equals(w) && !i.isHidden());
     }
+    
+    public static List<Item> resolveItems(
+            String word, Person actor, Context ...contexts ) {
+        return resolveItems(word, actor, false, contexts);
+    }
+
 
     public static List<Item> resolveItemsInContainers(
             String word, Person actor, List<? extends Entity> list) {

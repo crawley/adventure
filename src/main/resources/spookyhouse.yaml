@@ -45,6 +45,22 @@ locations:
       At the counter stands a thin middle-aged man.
       Behind him a aisles of shelves go to the back of the store.
       The shelves are stacked with various sized boxes of goods for sale.
+    shopkeeper:
+      label: shopkeeper
+      kind: NPC
+      name: the shopkeeper
+      species: commoner
+      description: |
+         the shopkeeper is a skinny man with grey hair and a receding hairline.
+         He wears a grey apron with a large pocket in the front.
+         A pencil is tucked behind his ear.
+      wears:
+        - label: moneypouch
+          kind: CONTAINER
+          base: portable
+          name: a leather money pouch
+          contents:
+            - coins: 500 100 100
     triggers:
       - events: ENTERED EXITED
         actions:
@@ -747,23 +763,6 @@ creatures:
         actions:
           - verb: SET_NAME
             arg: a dead rat
-            
-  - label: shopkeeper
-    kind: NPC
-    name: the shopkeeper
-    species: commoner
-    description: |
-       the shopkeeper is a skinny man with grey hair and a receding hairline.
-       He wears a grey apron with a large pocket in the front.
-       A pencil is tucked behind his ear.
-    location: shop
-    wears:
-      - label: moneypouch
-        kind: CONTAINER
-        base: portable
-        name: a leather money pouch
-        contents:
-          - coins: 500 100 100
 
 item_categories:
   - label: portable
@@ -1250,7 +1249,7 @@ items:
       - prop: string cost = 2cp
       - prop: boolean hidden = Y
 
-  - coins: 0 0 2
+  - coins: 1 0 0
     location: path
       
 associations:

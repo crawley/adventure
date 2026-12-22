@@ -2,8 +2,6 @@ package adventure;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.List;
-
 import org.junit.jupiter.api.Test;
 
 import adventure.Item.ItemKind;
@@ -146,6 +144,7 @@ class CoinsTest {
                 new TestData(1, 2, 3, 100, 100, 100, 12, true, false),
                 new TestData(1, 2, 3, 100, 100, 100, 253, true, false),
                 new TestData(1, 0, 1, 100, 100, 100, 241, true, true),
+                new TestData(1, 0, 0, 1, 0, 0, 1, false, false),
         };
         
         int count = 1;

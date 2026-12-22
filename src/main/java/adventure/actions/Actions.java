@@ -32,6 +32,7 @@ public class Actions {
         actions.put("get", new GetAction());
         actions.put("pet", new PetAction());
         actions.put("eat", new EatAction());
+        actions.put("buy", new BuyAction());
         actions.put("clear", new ClearAction());
         actions.put("feed", new FeedAction());
         actions.put("count", new CountAction());
