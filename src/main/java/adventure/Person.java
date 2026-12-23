@@ -263,6 +263,7 @@ public class Person extends Actor {
     }
 
     public ActionResult buyItem(Item item, Item purseOrCoins) {
+        // TODO - support buying in places other than shops.
         Location here = this.getLocation();
         if (!(here instanceof Shop)) {
             return new ActionResult(Outcome.NOT_POSSIBLE,
@@ -280,7 +281,7 @@ public class Person extends Actor {
         }
         if (shopkeeper.getLocation() != here) {
             return new ActionResult(Outcome.NOT_POSSIBLE,
-                    "the shopkeeper is not here");
+                    "the shopkeeper is not in the room");
         }
         if (shopkeeper.isDead()) {
             return new ActionResult(Outcome.NOT_POSSIBLE,
@@ -315,6 +316,8 @@ public class Person extends Actor {
             Coins.transfer(coins, shopkeeperPurse, cost) :
             Coins.transfer(purse, shopkeeperPurse, cost);
         if (paid) {
+            // TODO - What if buyer's hands are full?
+            // TODO - What if the item is too heavy for the buyer to lift?
             getItemsInHand().add(item);
             return new ActionResult(Outcome.SUCCESS, 2);
         } else {

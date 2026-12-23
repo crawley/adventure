@@ -8,7 +8,7 @@ TODO:
 * Monster/pet/NPC behavior
 * Single player combat: Proficiency & Skill bonuses
 * Item size and weight + limits on holding, lifting, moving + container limits
-* Money, buying, selling & trading
+* Selling & trading
 * Magic
 * State saving
 * Rationalize flags and properties
