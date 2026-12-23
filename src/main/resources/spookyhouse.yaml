@@ -3,7 +3,7 @@ start: porch
 
 locations: 
   - label: road
-    type: PATH
+    type: ROAD
     name: a road
     description: a dusty road
     vistas:
@@ -23,19 +23,34 @@ locations:
         description: |
           the road runs off into the distance.
           
-  - label: townsquare
-    type: PATH
-    name: the town square
-    description: the town square of Kanmantoo
+  - label: outskirts
+    type: ROAD
+    name: the town outskirts
+    description: | 
+      the town of Kanmantoo.
+      A sign by the road says:
+         Welcome to the City of Kanmantoo.
+         Established 1849.  Population 49.
+          
+  - label: crossroads
+    type: ROAD
+    name: the town crossroads
+    description: |
+      the crossroads at the centre of Kanmantoo.
+      The signpost on one corner of the crossroads gives the following directions:
+        S - Callington - 3 miles
+        N - Nairne - 8 miles
+        E - Trouble -12 miles
+        W - Mine workings - 2 miles  
     
   - label: shopfront
     type: FRONT
     name: the general store
     description: |
-        the general store.
-        Above the door is a large sign that says:    
-        "The Kantmantoo Grand Emporium.  Prop. G.G. Dobbin."
-        in faded script.
+      a large single storey building stands at the NE corner of the crossroads.
+      Above the door is a large sign that says:    
+      "The Kantmantoo Grand Emporium.  Prop. G.G. Dobbin."
+      in faded script.
 
   - label: shop
     type: SHOP
@@ -66,6 +81,13 @@ locations:
         actions:
           - verb: MESSAGE
             message: A bell rings as you open the shop door
+            
+  - label: pub
+    type: FRONT
+    name: the hotel
+    description: |
+      a two story building stands at the SW corner of the crossroads.
+      Two doors are labelled "Public Bar" and "Ladies Bar".
 
   - label: path
     type: PATH
@@ -333,27 +355,40 @@ locations:
         name: north wall
         description: the north wall of the basement.
     
-exits:
-    
-  - from: townsquare
-    to: road
-    type: PATH
-    forwards: e
-    backwards: w
+exits:    
+  - from: road
+    to: outskirts
+    type: ROADWAY
+    forwards: w
+    backwards: e
     distance: 1000
+
+  - from: outskirts
+    to: crossroads
+    type: ROADWAY
+    forwards: w
+    backwards: e
+    distance: 200
     
-  - from: townsquare
+  - from: crossroads
     to: shopfront
-    type: PATH
-    forwards: n
-    backwards: s
-    distance: 50
+    type: PATHWAY
+    forwards: ne
+    backwards: sw
+    distance: 25
     
+  - from: crossroads
+    to: pub
+    type: PATHWAY
+    forwards: sw
+    backwards: ne
+    distance: 25
+
   - from: shopfront
     to: shop
     type: DOORWAY
-    forwards: n i
-    backwards: s o
+    forwards: ne i
+    backwards: sw o
     distance: 10
 
   - from: road
@@ -390,35 +425,35 @@ exits:
     
   - from: porch
     to: housecorner-se
-    type: PATH
+    type: PATHWAY
     forwards: e
     backwards: w
     distance: 25
     
   - from: porch
     to: housecorner-sw
-    type: PATH
+    type: PATHWAY
     forwards: w
     backwards: e
     distance: 25
     
   - from: housecorner-se
     to: housecorner-ne
-    type: PATH
+    type: PATHWAY
     forwards: n
     backwards: s
     distance: 50
 
   - from: housecorner-sw
     to: housecorner-nw
-    type: PATH
+    type: PATHWAY
     forwards: n
     backwards: s
     distance: 50
     
   - from: housecorner-ne
     to: gardenshed
-    type: PATH
+    type: PATHWAY
     forwards: n
     backwards: s
     distance: 50
@@ -432,7 +467,7 @@ exits:
     
   - from: housecorner-ne
     to: briarpatch
-    type: PATH
+    type: PATHWAY
     forwards: w
     backwards: e
     distance: 25
@@ -455,7 +490,7 @@ exits:
       
   - from: housecorner-nw
     to: briarpatch
-    type: PATH
+    type: PATHWAY
     forwards: e
     backwards: w
     distance: 25
@@ -1251,6 +1286,15 @@ items:
 
   - coins: 1 0 0
     location: path
+    
+  - label: bus
+    name: an autobus
+    location: outskirts
+    description: |
+      an old fashion bus is parked at the side of the road.
+      The bus has a flat front tyre, and the doors are closed.
+      The sign above the front windscreen says:
+        51 - Nairne to Trouble
       
 associations:
   - relation: HAS_KEY

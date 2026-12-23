@@ -17,7 +17,7 @@ public class Location extends Entity {
     
     public enum LocationType {
         ROOM("in"), PASSAGEWAY("in"), PLATFORM("on"), STAIRS("on"),
-        PATH("on"), FRONT("in front of"), BEHIND("behind"),
+        PATH("on"), ROAD("on"), FRONT("in front of"), BEHIND("behind"),
         AREA1("in"), AREA2("on"), SHOP("in");
         
         private final String preposition;

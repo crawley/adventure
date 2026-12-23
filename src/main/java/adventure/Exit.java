@@ -4,7 +4,7 @@ public class Exit extends Vista {
     
     public enum ExitType {
         DOORWAY, ENTRANCE, PASSAGEWAY, STAIRWAY, LADDER,
-        STEP, PATH, GATEWAY, TRACK, ROAD;
+        STEP, PATHWAY, GATEWAY, TRACKWAY, ROADWAY;
     }
 
     private final Item portal;
