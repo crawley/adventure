@@ -17,7 +17,15 @@ public class BuyAction extends ActionBase {
         try {
             String[] words = parseOne(args);
             item = resolveItem(actor, words[0], true, Context.ITEMS_FOR_SALE);
-            res = actor.buyItem(item);
+            Item purseOrCoins = actor.getPurse();
+            if (purseOrCoins == null) {
+                try {
+                    purseOrCoins = resolveItem(actor, "coins", Context.ITEMS_HELD);
+                } catch (ActionException ex) {
+                    // ignore (here)
+                }
+            }
+            res = actor.buyItem(item, purseOrCoins);
             if (res.isSuccess()) {
                 System.out.println("You " + getParticiple() + " " 
                         + Grammar.indefiniteName(item));

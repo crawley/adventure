@@ -162,27 +162,38 @@ class CoinsTest {
             int pennies2 = purse2.getCoins().toPennies();
 
             boolean success = Coins.transfer(purse1, purse2, data.amount);
-            assertEquals(success, data.succeed);
+            assertEquals(data.succeed, success);
 
             Coins coins1 = purse1.getCoins();
             Coins coins2 = purse2.getCoins();
             if (success) {
-                assertEquals(coins1 == null, data.emptied);
+                assertEquals(data.emptied, coins1 == null);
                 int[] money1 = (coins1 == null) ? new int[3] : coins1.toMoney();
                 int[] money2 = coins2.toMoney();
-                assertEquals(Coins.toPennies(money1), pennies1 - data.amount);
-                assertEquals(Coins.toPennies(money2), pennies2 + data.amount);
-                assertEquals(money1[0] + money2[0], data.g1 + data.g2);
-                assertEquals(money1[1] + money2[1], data.s1 + data.s2);
-                assertEquals(money1[2] + money2[2], data.c1 + data.c2);
+                assertEquals(pennies1 - data.amount, Coins.toPennies(money1));
+                assertEquals(pennies2 + data.amount, Coins.toPennies(money2));
+                assertEquals(data.g1 + data.g2, money1[0] + money2[0]);
+                assertEquals(data.s1 + data.s2, money1[1] + money2[1]);
+                assertEquals(data.c1 + data.c2, money1[2] + money2[2]);
             } else {
-                assertEquals(coins1.getGold(), data.g1);
-                assertEquals(coins2.getGold(), data.g2);
-                assertEquals(coins1.getSilver(), data.s1);
-                assertEquals(coins2.getSilver(), data.s2);
-                assertEquals(coins1.getCopper(), data.c1);
-                assertEquals(coins2.getCopper(), data.c2);
+                assertEquals(data.g1, coins1.getGold());
+                assertEquals(data.g2, coins2.getGold());
+                assertEquals(data.s1, coins1.getSilver());
+                assertEquals(data.s2, coins2.getSilver());
+                assertEquals(data.c1, coins1.getCopper());
+                assertEquals(data.c2, coins2.getCopper());
             }
         }    
+    }
+    
+    @Test
+    void testToMoney() {
+        assertArrayEquals(new int[] {1, 0, 0}, Coins.toMoney("1gp"));
+        assertArrayEquals(new int[] {2, 3, 4}, Coins.toMoney("2gp 3sp 4cp"));
+
+        Exception ex = assertThrowsExactly(IllegalArgumentException.class, () -> {
+            Coins.toMoney("foo");
+        });
+        assertEquals(ex.getMessage(), "Unrecognized money value 'foo'");
     }
 }

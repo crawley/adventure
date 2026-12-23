@@ -10,32 +10,33 @@ class ArenaTest {
     
     @Test
     void testParseProperty() {
+        Arena arena = new Arena("dummyLabel");
         for (String initial: new String[]{"Y", "y", "true", "TRUE", "1"}) {
-            Property prop = Arena.parseProperty("boolean foo = " + initial);
+            Property prop = arena.parseProperty("boolean foo = " + initial);
             assertTrue(prop instanceof BooleanProperty);
             assertTrue(prop.isTrue());
             assertEquals(prop.getName(), "foo");
         }
         
         for (String initial: new String[]{"N", "n", "false", "FALSE", "0"}) {
-            Property prop = Arena.parseProperty("boolean foo = " + initial);
+            Property prop = arena.parseProperty("boolean foo = " + initial);
             assertTrue(prop instanceof BooleanProperty);
             assertTrue(!prop.isTrue());
             assertEquals(prop.getName(), "foo");
         }
         
         for (String initial: new String[]{"abc", "\"abc\"", "'abc'"}) {
-            Property prop = Arena.parseProperty("string foo = " + initial);
+            Property prop = arena.parseProperty("string foo = " + initial);
             assertTrue(prop instanceof StringProperty);
             assertEquals(prop.stringValue(), "abc");
             assertEquals(prop.getName(), "foo");
         }
-        Property prop = Arena.parseProperty("string foo = \"\"");
+        Property prop = arena.parseProperty("string foo = \"\"");
         assertTrue(prop instanceof StringProperty);
         assertEquals(prop.stringValue(), "");
         assertEquals(prop.getName(), "foo");
         
-        prop = Arena.parseProperty("string foo =  \"\"");
+        prop = arena.parseProperty("string foo =  \"\"");
         assertTrue(prop instanceof StringProperty);
         assertEquals(prop.stringValue(), "");
         assertEquals(prop.getName(), "foo");
@@ -43,7 +44,7 @@ class ArenaTest {
 
         // Integer properties.
         
-        prop = Arena.parseProperty("int foo = 1");
+        prop = arena.parseProperty("int foo = 1");
         assertTrue(prop instanceof IntegerProperty);
         assertEquals(prop.intValue(), 1);
         assertEquals(prop.stringValue(), "1");
@@ -51,7 +52,7 @@ class ArenaTest {
         assertEquals(((IntegerProperty) prop).getMax(), Integer.MAX_VALUE);
         assertEquals(prop.getName(), "foo");
         
-        prop = Arena.parseProperty("int[1,6] foo = 1");
+        prop = arena.parseProperty("int[1,6] foo = 1");
         assertTrue(prop instanceof IntegerProperty);
         assertEquals(prop.intValue(), 1);
         assertEquals(((IntegerProperty) prop).getMin(), 1);
@@ -59,7 +60,7 @@ class ArenaTest {
         assertEquals(prop.stringValue(), "1");
         assertEquals(prop.getName(), "foo");
 
-        prop = Arena.parseProperty("int[,6] foo = 1");
+        prop = arena.parseProperty("int[,6] foo = 1");
         assertTrue(prop instanceof IntegerProperty);
         assertEquals(prop.intValue(), 1);
         assertEquals(((IntegerProperty) prop).getMin(), Integer.MIN_VALUE);
@@ -67,7 +68,7 @@ class ArenaTest {
         assertEquals(prop.stringValue(), "1");
         assertEquals(prop.getName(), "foo");
 
-        prop = Arena.parseProperty("int[1] foo = 1");
+        prop = arena.parseProperty("int[1] foo = 1");
         assertTrue(prop instanceof IntegerProperty);
         assertEquals(prop.intValue(), 1);
         assertEquals(prop.stringValue(), "1");
@@ -77,7 +78,7 @@ class ArenaTest {
         
         // Float properties.
         
-        prop = Arena.parseProperty("float foo = 1.5");
+        prop = arena.parseProperty("float foo = 1.5");
         assertTrue(prop instanceof FloatProperty);
         assertEquals(prop.floatValue(), 1.5);
         assertEquals(prop.stringValue(), "1.5");
@@ -85,7 +86,7 @@ class ArenaTest {
         assertEquals(((FloatProperty) prop).getMax(), Double.MAX_VALUE);
         assertEquals(prop.getName(), "foo");
         
-        prop = Arena.parseProperty("float[1.5,6] foo = 1.5");
+        prop = arena.parseProperty("float[1.5,6] foo = 1.5");
         assertTrue(prop instanceof FloatProperty);
         assertEquals(prop.floatValue(), 1.5);
         assertEquals(((FloatProperty) prop).getMin(), 1.5);
@@ -93,7 +94,7 @@ class ArenaTest {
         assertEquals(prop.stringValue(), "1.5");
         assertEquals(prop.getName(), "foo");
 
-        prop = Arena.parseProperty("float[,5.5] foo = 1");
+        prop = arena.parseProperty("float[,5.5] foo = 1");
         assertTrue(prop instanceof FloatProperty);
         assertEquals(prop.floatValue(), 1.0);
         assertEquals(((FloatProperty) prop).getMin(), Double.MIN_VALUE);
@@ -101,7 +102,7 @@ class ArenaTest {
         assertEquals(prop.stringValue(), "1.0");
         assertEquals(prop.getName(), "foo");
 
-        prop = Arena.parseProperty("float[1] foo = 1");
+        prop = arena.parseProperty("float[1] foo = 1");
         assertTrue(prop instanceof FloatProperty);
         assertEquals(prop.floatValue(), 1);
         assertEquals(prop.stringValue(), "1.0");
@@ -127,7 +128,7 @@ class ArenaTest {
                 new TEST("string[0] s = 1.0", 
                         "bounds not allowed in 'string' property spec 'string[0] s = 1.0'")}) {
             Exception ex = assertThrowsExactly(ArenaException.class, () -> {
-                Arena.parseProperty(test.input);
+                arena.parseProperty(test.input);
             });
             assertEquals(ex.getMessage(), test.message);
         }

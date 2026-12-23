@@ -124,22 +124,23 @@ public class Coins extends Item {
      * @return the array, with GPs in slot 0, SPs in slot 1 and CPs in slot 2. 
      */
     public static int[] toMoney(String str) {
-        Matcher matcher = Pattern.compile("^\\s*(\\d+(?:GP|SP|CP)\\s*)+$").matcher(str);
-        
-        if (!matcher.matches()) {
-            new IllegalArgumentException("Unrecognized money value '" + str + "'");
-        }
-        
+        String[] parts = str.trim().split("\\s+");
         int[] money = new int[3];
-        for (int i = 1; i <= matcher.groupCount(); i++) {
-            String value = matcher.group(i).trim();
-            int coin = switch(value.substring(value.length() - 2)) {
-            case "GP" -> 0;
-            case "SP" -> 1; 
-            case "CP" -> 2;
-            default -> throw new AssertionError();
+        for (String part: parts) {
+            Matcher matcher = Pattern.compile("^(\\d+)([a-zA-Z]+)$").matcher(part);
+            if (!matcher.matches()) {
+                throw new IllegalArgumentException("Unrecognized money value '" + part + "'");
+            }
+            String coinStr = matcher.group(2);
+            int coin = switch(coinStr.toLowerCase()) {
+            case "gp" -> 0;
+            case "sp" -> 1; 
+            case "cp" -> 2;
+            default -> throw new IllegalArgumentException(
+                    "Unrecognized coin type '" + coinStr + "'");
             };
-            int count = Integer.parseInt(value.substring(0, value.length() - 2));
+            String digitStr = matcher.group(1);
+            int count = Integer.parseInt(digitStr);
             money[coin] += count;
         }
         return money;
@@ -182,7 +183,10 @@ public class Coins extends Item {
      * make change
      */
     public static boolean transfer(CompositeItem from, CompositeItem to, int amount) {
-        Coins fromCoins = from.getCoins();
+        return transfer(from.getCoins(), to, amount);
+    }
+    
+    public static boolean transfer(Coins fromCoins, CompositeItem to, int amount) {
         Coins toCoins = to.getCoins();
         
         if (amount <= 0) {
@@ -190,9 +194,6 @@ public class Coins extends Item {
         } else if (fromCoins.toPennies() < amount) {
             throw new IllegalArgumentException("not enough money in 'from' purse");
         } else if (fromCoins.toPennies() == amount) {
-            // Due to the special behavior of EntityList with Coins items, this will
-            // 1) add all coins in 'fromCoins' to 'toCoins', 2) remove `fromCoins'
-            // from 'from' and 3) zero and destroy `fromCoins`.
             to.addItem(fromCoins);
         } else {
             int[] money = computePayment(fromCoins, amount);
@@ -210,7 +211,7 @@ public class Coins extends Item {
             to.addItem(paymentCoins);
             if (change != null) {
                 Coins changeCoins = toCoins.deduct(change);
-                from.addItem(changeCoins);
+                fromCoins.merge(changeCoins);
             }
         }
         return true;

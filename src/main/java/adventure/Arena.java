@@ -57,7 +57,7 @@ public class Arena {
 		theArena = this;
 	}
 	
-	public void makeExit(ExitType type, String fromLabel, String toLabel, 
+    public void makeExit(ExitType type, String fromLabel, String toLabel, 
 	        Item portal, String directions, int distance, String description) {
 		Location fromLoc = parseLocationReference(fromLabel);
 		Location toLoc = parseLocationReference(toLabel);
@@ -115,7 +115,7 @@ public class Arena {
         }
 	}
 	
-	public Entity makeActor(String label, String kind, String location, 
+	public Actor makeActor(String label, String kind, String location, 
 	        String name, String abbrev, String description, long flags, 
 	        Category base, List<Trigger> triggers, PropertySet props, 
 	        Species species, List<Skill> skills) { 
@@ -171,13 +171,17 @@ public class Arena {
 	    return associations;
 	}
 	
-	@SuppressWarnings("unchecked")
 	public static Arena load(InputStream is) {
 		Yaml yaml = new Yaml();
 		Map<String, Object> loaded = yaml.load(is);
 		
 		Arena arena = new Arena((String) loaded.get("start"));
-		
+		arena.parseAll(loaded);
+		return arena;
+	}
+
+    @SuppressWarnings("unchecked")
+    private void parseAll(Map<String, Object> loaded) {
 		parseCategories(loaded, "location_categories", Category.Kind.LOCATION);
 		parseCategories(loaded, "actor_categories", Category.Kind.ACTOR);
 		parseCategories(loaded, "item_categories", Category.Kind.ITEM);
@@ -200,22 +204,22 @@ public class Arena {
                     getInteger(speciesData, "hp"),
                     getInteger(speciesData, "xp"));
             Species species = new Species(name, statsBlock);
-            arena.allSpecies.put(name, species);
+            allSpecies.put(name, species);
         }
 
 		List<Object> locations = (List<Object>) loaded.get("locations");
 		for (Object data: locations) {
-		    Location location = parseLocation(arena, data);
-	        arena.allLocations.put(location.getLabel(), location);
+		    Location location = parseLocation(data);
+	        allLocations.put(location.getLabel(), location);
 		}
 		
         List<Object> exits = (List<Object>) loaded.get("exits");
 		for (Object data: exits) {
 			Map<String, Object> exitData = (Map<String, Object>) data;
-            Item portal = arena.parsePortal(exitData);
+            Item portal = parsePortal(exitData);
             ExitType type = ExitType.valueOf(getString(exitData, "type"));
             if (exitData.containsKey("backwards")) {
-				arena.makeExits(type,
+				makeExits(type,
 				        getString(exitData, "from"), 
 				        getString(exitData, "to"), 
 						portal,
@@ -224,7 +228,7 @@ public class Arena {
 						getInteger(exitData, "distance"),
 						getOptString(exitData, "description"));
 			} else {
-				arena.makeExit(type, getString(exitData, "from"), 
+				makeExit(type, getString(exitData, "from"), 
 				        getString(exitData, "to"), 
 					    portal, 
 					    getString(exitData, "forwards"),
@@ -233,27 +237,25 @@ public class Arena {
 			}
 		}
 				
-	    arena.parseItems(loaded);
+	    parseItems(loaded, "items");
 	    	    
 	    List<Object> creatures = (List<Object>) loaded.get("creatures");
 	    for (Object data: creatures) {
-	        parseActor(arena, data);
+	        parseActor(data);
 	    }
 	    
 	    List<Object> associationData = (List<Object>) loaded.get("associations");
 	    for (Object relationData: associationData) {
 	        Map<String, Object> data = (Map<String, Object>) relationData;
-	        arena.associations.addRelationship(
+	        associations.addRelationship(
 	                getString(data, "relation"), 
 	                getString(data, "entity1"), 
 	                getString(data, "entity2"));
 	    }
-	    
-		return arena;
 	}
 	
 	@SuppressWarnings("unchecked")
-	private static Entity parseActor(Arena arena, Object data) {
+	private Entity parseActor(Object data) {
 	    Map<String, Object> creatureData = (Map<String, Object>) data;
         long flags = parseFlags(
                 getOptString(creatureData, "flags"), "actor", 
@@ -262,8 +264,8 @@ public class Arena {
         PropertySet props = parseProperties(creatureData);
         Category base = parseBaseReference(creatureData);
         List<Skill> skills = parseSkills(creatureData);
-        Species species = arena.allSpecies.get(getString(creatureData, "species"));
-        return arena.makeActor(
+        Species species = this.allSpecies.get(getString(creatureData, "species"));
+        Actor actor = this.makeActor(
                 getString(creatureData, "label"), 
                 getString(creatureData, "kind"), 
                 getOptString(creatureData, "location"), 
@@ -276,10 +278,18 @@ public class Arena {
                 props,
                 species,
                 skills);
+        if (actor instanceof Person) {
+            Person person = (Person) actor;
+            List<Item> items = this.parseItems(creatureData, "wears");
+            person.getItemsWorn().addAll(items);
+            items = this.parseItems(creatureData, "holds");
+            person.getItemsInHand().addAll(items);
+        }
+        return actor;
 	}
 	
 	@SuppressWarnings("unchecked")
-    private static Location parseLocation(Arena arena, Object data) {
+    private Location parseLocation(Object data) {
 	    Map<String, Object> locData = (Map<String, Object>) data;
 	    String label = getString(locData, "label");
 	    String name = getString(locData, "name");
@@ -304,7 +314,7 @@ public class Arena {
 	    if (kind == LocationType.SHOP) {
 	        Object keeperData = locData.get("shopkeeper");
 	        if (keeperData != null) {
-	            Person shopkeeper = (Person) parseActor(arena, keeperData);
+	            Person shopkeeper = (Person) this.parseActor(keeperData);
 	            ((Shop) location).setShopkeeper(shopkeeper);
 	            shopkeeper.setLocation(location);
 	        }
@@ -341,7 +351,7 @@ public class Arena {
 	}
 
 
-    private static List<Skill> parseSkills(Map<String, Object> creatureData) {
+    private List<Skill> parseSkills(Map<String, Object> creatureData) {
         String skillsStr = (String) getOptString(creatureData, "skills");
         if (skillsStr == null) {
             return Collections.emptyList();
@@ -353,7 +363,7 @@ public class Arena {
     }
 
     @SuppressWarnings("unchecked")
-    private static void parseCategories(Map<String, Object> data, 
+    private void parseCategories(Map<String, Object> data, 
             String tag, Kind kind) {
         List<Object> templates = (List<Object>) data.get(tag);
         if (templates == null) {
@@ -372,14 +382,14 @@ public class Arena {
         }
     }
 
-    private static Category parseBaseReference(Map<String, Object> templateData) {
+    private Category parseBaseReference(Map<String, Object> templateData) {
         String name = getOptString(templateData, "base");
         Category base = (name == null) ? null : Category.lookup(name);
         return base;
     }
 
     @SuppressWarnings("unchecked")
-    private static PropertySet parseProperties(Map<String, Object> data) {
+    private PropertySet parseProperties(Map<String, Object> data) {
         PropertySet props = new PropertySet();
         List<Object> propsData = (List<Object>) data.get("properties");
         if (propsData != null) {
@@ -440,7 +450,7 @@ public class Arena {
      * 
      * @return a Property instance.
      */
-    public static Property parseProperty(String propString) {
+    public Property parseProperty(String propString) {
         
         /**
          * Matcher that matches a sequence of characters, each of which is
@@ -579,11 +589,15 @@ public class Arena {
     }
 
     @SuppressWarnings("unchecked")
-    private void parseItems(Map<String, Object> loaded) {
-        List<Object> items = (List<Object>) loaded.get("items");
-	    for (Object data: items) {
-	        parseItem(data);
-	    }
+    private List<Item> parseItems(Map<String, Object> data, String tag) {
+        List<Item> items = new ArrayList<>();
+        List<Object> itemsData = (List<Object>) data.get(tag);
+        if (itemsData != null) {
+            for (Object itemData: itemsData) {
+                items.add(parseItem(itemData));
+            }
+        }
+        return items;
     }
 
     @SuppressWarnings("unchecked")
@@ -641,15 +655,15 @@ public class Arena {
         }
     }
 
-    private static String getString(Map<String, Object> data, String tag) {
+    private String getString(Map<String, Object> data, String tag) {
         return getString(data, tag, false);
     }
     
-    private static String getOptString(Map<String, Object> data, String tag) {
+    private String getOptString(Map<String, Object> data, String tag) {
         return getString(data, tag, true);
     }
     
-    private static String getString(
+    private String getString(
             Map<String, Object> data, String tag, boolean optional) {
         Object obj = data.get(tag);
         if (obj == null) {
@@ -669,11 +683,11 @@ public class Arena {
         }
     }
 
-    private static boolean getBoolean(Map<String, Object> data, String tag) {
+    private boolean getBoolean(Map<String, Object> data, String tag) {
         return parseBoolean(tag, getString(data, tag));
     }
     
-    private static boolean getOptBoolean(Map<String, Object> data, 
+    private boolean getOptBoolean(Map<String, Object> data, 
             String tag, boolean defaultValue) {
         String value = getOptString(data, tag);
         if (value == null) {
@@ -683,7 +697,7 @@ public class Arena {
         }
     }
 
-    private static boolean parseBoolean(String tag, String value) {
+    private boolean parseBoolean(String tag, String value) {
         switch (value.trim().toUpperCase()) {
         case "Y", "YES", "TRUE", "1": return true;
         case "N", "NO", "FALSE", "0": return false;
@@ -693,11 +707,11 @@ public class Arena {
         }
     }
     
-    private static int getInteger(Map<String, Object> data, String tag) {
+    private int getInteger(Map<String, Object> data, String tag) {
         return parseInteger(tag, getString(data, tag));
     }
     
-    private static int parseInteger(String tag, String value) {
+    private int parseInteger(String tag, String value) {
         try {
             return Integer.parseInt(value);
         } catch (NumberFormatException ex) {
@@ -706,7 +720,7 @@ public class Arena {
         }
     }
     
-    private static int getOptInteger(Map<String, Object> data, 
+    private int getOptInteger(Map<String, Object> data, 
             String tag, int defaultValue) {
         String value = getOptString(data, tag);
         if (value == null) {
@@ -716,11 +730,11 @@ public class Arena {
         } 
     }
     
-    private static double getFloat(Map<String, Object> data, String tag) {
+    private double getFloat(Map<String, Object> data, String tag) {
         return parseFloat(tag, getString(data, tag));
     }
 
-    private static double parseFloat(String tag, String value) {
+    private double parseFloat(String tag, String value) {
         try {
             return Double.parseDouble(value);
         } catch (NumberFormatException ex) {
@@ -729,7 +743,7 @@ public class Arena {
         }
     }
     
-    private static double getOptFloat(Map<String, Object> data, 
+    private double getOptFloat(Map<String, Object> data, 
             String tag, double defaultValue) {
         String value = getOptString(data, tag);
         if (value == null) {
@@ -739,7 +753,7 @@ public class Arena {
     }
     
     @SuppressWarnings("unchecked")
-    private static List<Trigger> parseTriggers(Map<String, Object> itemData) {
+    private List<Trigger> parseTriggers(Map<String, Object> itemData) {
         List<Trigger> triggers = new ArrayList<>();
         List<Object> data = (List<Object>) itemData.get("triggers");
         if (data != null) {
@@ -760,7 +774,7 @@ public class Arena {
     }
 
     @SuppressWarnings("unchecked")
-    private static List<Triggered> parseActions(List<Object> actionsData) {
+    private List<Triggered> parseActions(List<Object> actionsData) {
         List<Triggered> actions = new ArrayList<>();
         for (Object data: actionsData) {
             Map<String, Object> actionData = (Map<String, Object>) data;
@@ -776,18 +790,18 @@ public class Arena {
         return actions;
     }
 
-    private static Verb parseVerb(String string) {
+    private Verb parseVerb(String string) {
         return Verb.valueOf(string.toUpperCase());
     }
 
-    private static List<Event> parseEvents(String string) {
+    private List<Event> parseEvents(String string) {
         String[] words = (string == null ? "" : string).split("\\s+");
         return Stream.of(words)
                 .map(String::toUpperCase)
                 .map(Event::valueOf).collect(Collectors.toList());
     }
 
-    private static long parseFlags(String flagString, String kind,
+    private long parseFlags(String flagString, String kind,
             @SuppressWarnings("unchecked") Map<String, FlagDescriptor> ... maps) {
         long flags = 0L;
         if (flagString != null) {

@@ -133,7 +133,7 @@ public class Person extends Actor {
         return new Item[] {mainArmor, shield};
     }
     
-    private CompositeItem getPurse() {
+    public CompositeItem getPurse() {
         for (Item item: itemsWorn) {
             if (item.isPurse()) {
                 return (CompositeItem) item;
@@ -262,7 +262,7 @@ public class Person extends Actor {
         }
     }
 
-    public ActionResult buyItem(Item item) {
+    public ActionResult buyItem(Item item, Item purseOrCoins) {
         Location here = this.getLocation();
         if (!(here instanceof Shop)) {
             return new ActionResult(Outcome.NOT_POSSIBLE,
@@ -286,16 +286,41 @@ public class Person extends Actor {
             return new ActionResult(Outcome.NOT_POSSIBLE,
                     "the shopkeeper is dead");
         }
+        CompositeItem shopkeeperPurse = shopkeeper.getPurse();
+        if (shopkeeperPurse == null) {
+            return new ActionResult(Outcome.NOT_POSSIBLE,
+                    "the shopkeeper has lost their purse");
+        }
         int cost = Coins.toPennies(item.getProperty("cost").stringValue());
-        int available = getPurse().getCoins().toPennies();
+        Coins coins;
+        CompositeItem purse = null;
+        if (purseOrCoins instanceof Coins) {
+            coins = (Coins) purseOrCoins;
+        } else {
+            purse = (CompositeItem) purseOrCoins;
+            coins = purse.getCoins();
+        }
+        if (coins == null) {
+            return new ActionResult(Outcome.NOT_POSSIBLE,
+                    "you didn't tender any money");
+        }
+        int available = coins.toPennies();
         if (cost > available) {
             return new ActionResult(Outcome.NOT_POSSIBLE,
                     "you don't have enough money to buy the "
                     + item.getAbbrev());
         }
-        Coins.transfer(getPurse(), shopkeeper.getPurse(), cost);
-        getItemsInHand().add(item);
-        return new ActionResult(Outcome.SUCCESS, 2);
+        // Make payment
+        boolean paid = (purse == null) ?
+            Coins.transfer(coins, shopkeeperPurse, cost) :
+            Coins.transfer(purse, shopkeeperPurse, cost);
+        if (paid) {
+            getItemsInHand().add(item);
+            return new ActionResult(Outcome.SUCCESS, 2);
+        } else {
+            return new ActionResult(Outcome.NOT_POSSIBLE,
+                    "the shopkeeper can't make change");
+        }
     }
         
     public ActionResult pet(Actor creature) {
