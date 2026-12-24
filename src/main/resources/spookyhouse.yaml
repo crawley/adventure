@@ -175,7 +175,9 @@ locations:
         description: a short wall with a doorway
       - direction: e
         name: east wall
-        description: a long wall with a doorway
+        description: |
+          a long wall with a doorway.
+          Against the wall is a staircase leading to the first floor.
       - direction: w
         name: west wall
         description: a long wall with a doorway
@@ -221,7 +223,7 @@ locations:
         description: a blank wall
 
   - label: corridor
-    type: ROOM
+    type: PASSAGEWAY
     name: the downstairs corridor
     description: |
         a corridor running east-west.  
@@ -247,7 +249,7 @@ locations:
         description: the north side of the corridor
         
   - label: corridor-e
-    type: ROOM
+    type: PASSAGEWAY
     name: the downstairs corridor
     description: |
         the east end of a corridor running east-west.
@@ -270,7 +272,7 @@ locations:
         description: the north side of the corridor
 
   - label: corridor-w
-    type: ROOM
+    type: PASSAGEWAY
     name: the downstairs corridor
     description: the west end of a corridor running east-west.
     walls:
@@ -321,17 +323,90 @@ locations:
       a small room with floor to ceiling shelves on three walls.
       There are empty boxes on the shelves.
       
+  - label: 1stfloorstairs
+    type: STAIRS
+    name: a staircase
+    description: |
+      the bottom of the staircase leading up to the first floor.
+      The staircase has carpetted stairs and polished wooden banisters.
+       
+  - label: 1stfloorstairs2
+    type: STAIRS
+    name: a staircase
+    description: |
+      the top of the staircase leading down to the ground floor.
+      The staircase has carpetted stairs and polished wooden banisters.
+      
+  - label: 1stfloorcorridor
+    type: PASSAGEWAY
+    name: the first floor corridor
+    description: a corridor running east-west.  
+    walls:
+      - direction: e
+        name: east wall
+        far: Y
+        description: the east end of the corridor.
+      - direction: w
+        name: west wall
+        far: Y
+        description: the west end of the corridor.
+      - direction: s
+        name: stairs
+        description: the staircase to the ground floor.
+      - direction: n
+        name: north wall
+        description: the north side of the corridor
+        
+  - label: 1stfloorcorridor-e
+    type: PASSAGEWAY
+    name: the first floor corridor
+    description: |
+        the east end of a corridor running east-west.
+    walls:
+      - direction: e
+        name: east wall
+        description: the east end of the corridor.
+      - direction: w
+        name: west wall
+        description: the west end of the corridor.
+      - direction: s
+        name: south wall
+        description: the south side of the corridor
+      - direction: n
+        name: north wall
+        description: the north side of the corridor
+
+  - label: 1stfloorcorridor-w
+    type: PASSAGEWAY
+    name: the dofirst floor corridor
+    description: the west end of a corridor running east-west.
+    walls:
+      - direction: e
+        name: east wall
+        description: the east end of the corridor.
+      - direction: w
+        name: west wall
+        description: the west end of the corridor.
+      - direction: s
+        name: south wall
+        description: the south side of the corridor
+      - direction: n
+        name: north wall
+        description: the north side of the corridor
+            
   - label: basementstairs
     type: STAIRS
     name: a staircase
-    description:
-        the top of the basement staircase.
+    description: |
+        the top of a steep wooden staircase leading down.
+        The staircase has bare wooded stairs and a wooden handrail.
         
   - label: basementstairs2
     type: STAIRS
     name: a staircase
-    description:
-        the bottom of the basement staircase.
+    description: |
+        the top of a steep wooden staircase leading up to the ground floor.
+        The staircase has bare wooded stairs and a wooden handrail.
     flags: DARK
 
   - label: basement
@@ -537,6 +612,41 @@ exits:
     forwards: w
     backwards: e
     distance: 15
+    
+  - from: hallway
+    to: 1stfloorstairs
+    type: PASSAGEWAY
+    forwards: ne
+    backwards: sw s w
+    distance: 10
+    
+  - from: 1stfloorstairs
+    to: 1stfloorstairs2
+    type: STAIRWAY
+    forwards: u
+    backwards: d
+    distance: 10
+    
+  - from: 1stfloorstairs2
+    to: 1stfloorcorridor
+    type: DOORWAY
+    forwards: n
+    backwards: s
+    distance: 3
+    
+  - from: 1stfloorcorridor
+    to: 1stfloorcorridor-e
+    type: PASSAGEWAY
+    forwards: e
+    backwards: w
+    distance: 10
+      
+  - from: 1stfloorcorridor
+    to: 1stfloorcorridor-w
+    type: PASSAGEWAY
+    forwards: w
+    backwards: e
+    distance: 10
     
   - from: hallway
     to: corridor
