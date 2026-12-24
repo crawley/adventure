@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
+import java.util.Stack;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -30,12 +31,14 @@ import adventure.Triggered.Verb;
 
 public class Arena {
 	
-    private Map<String, Location> allLocations;
-    private Map<String, Actor> allActors;
-    private Map<String, Species> allSpecies;
-    private Associations associations;
-	private String startLabel;
+    private final Map<String, Location> allLocations;
+    private final Map<String, Actor> allActors;
+    private final Map<String, Species> allSpecies;
+    private final Associations associations;
+	private final String startLabel;
+	
 	private Player player;
+	private Stack<String> context;
 	
 	private static Arena theArena;
 	private static final Random random = new Random();
@@ -109,7 +112,7 @@ public class Arena {
                 if (opt.isPresent() && (vista = opt.get()) instanceof Wall) {
                     ((Wall) vista).getItemsOnWall().add(item);
                 } else {
-                    throw new ArenaException("no wall '" + location + "' found");
+                    throw new ArenaException("no wall '" + location + "' found", context);
                 }
             }
         }
@@ -142,7 +145,7 @@ public class Arena {
 	    String label = actor.getLabel();
 	    if (allActors.get(label) != null) {
 	        throw new ArenaException(
-	                "Actor with label '" + label + "' already exists");
+	                "Actor with label '" + label + "' already exists", context);
 	    }
 	    allActors.put(label, actor);
 	}
@@ -150,7 +153,7 @@ public class Arena {
 	private Location parseLocationReference(Object data) {
 	    Location loc = allLocations.get(data);
         if (loc == null) {
-            throw new ArenaException("location '" + data + "' not found");
+            throw new ArenaException("location '" + data + "' not found", context);
         }
         return loc;
     }
@@ -158,7 +161,8 @@ public class Arena {
     public Location getStart() {
 		Location start = allLocations.get(startLabel);
 		if (start == null) {
-			throw new ArenaException("start location '" + startLabel + "' not found");
+			throw new ArenaException(
+			        "start location '" + startLabel + "' not found", context);
 		}
 		return start;
 	}
@@ -182,6 +186,7 @@ public class Arena {
 
     @SuppressWarnings("unchecked")
     private void parseAll(Map<String, Object> loaded) {
+        context = new Stack<>();
 		parseCategories(loaded, "location_categories", Category.Kind.LOCATION);
 		parseCategories(loaded, "actor_categories", Category.Kind.ACTOR);
 		parseCategories(loaded, "item_categories", Category.Kind.ITEM);
@@ -208,43 +213,48 @@ public class Arena {
         }
 
 		List<Object> locations = (List<Object>) loaded.get("locations");
+        context.push("locations");
 		for (Object data: locations) {
 		    Location location = parseLocation(data);
 	        allLocations.put(location.getLabel(), location);
 		}
+		context.pop();
 		
         List<Object> exits = (List<Object>) loaded.get("exits");
+        context.push("exits");
 		for (Object data: exits) {
 			Map<String, Object> exitData = (Map<String, Object>) data;
+			String from = getString(exitData, "from");
+			context.push(from);
+			String to = getString(exitData, "to");
             Item portal = parsePortal(exitData);
+            String forwards = getString(exitData, "forwards");
+            String backwards = getOptString(exitData, "backwards");
+            int distance = getInteger(exitData, "distance");
+            String description = getOptString(exitData, "description");
             ExitType type = ExitType.valueOf(getString(exitData, "type"));
-            if (exitData.containsKey("backwards")) {
-				makeExits(type,
-				        getString(exitData, "from"), 
-				        getString(exitData, "to"), 
-						portal,
-						getString(exitData, "forwards"),
-						getString(exitData, "backwards"),
-						getInteger(exitData, "distance"),
-						getOptString(exitData, "description"));
+            if (backwards != null) {
+				makeExits(type, from, to, portal, forwards, backwards,
+						distance, description);
 			} else {
-				makeExit(type, getString(exitData, "from"), 
-				        getString(exitData, "to"), 
-					    portal, 
-					    getString(exitData, "forwards"),
-                        getInteger(exitData, "distance"),
-                        getOptString(exitData, "description"));
+				makeExit(type, from, to, portal, forwards, 
+				        distance, description);
 			}
+            context.pop();
 		}
+		context.pop();
 				
 	    parseItems(loaded, "items");
 	    	    
 	    List<Object> creatures = (List<Object>) loaded.get("creatures");
+	    context.push("creatures");
 	    for (Object data: creatures) {
 	        parseActor(data);
 	    }
+	    context.pop();
 	    
 	    List<Object> associationData = (List<Object>) loaded.get("associations");
+        context.push("associations");
 	    for (Object relationData: associationData) {
 	        Map<String, Object> data = (Map<String, Object>) relationData;
 	        associations.addRelationship(
@@ -252,6 +262,11 @@ public class Arena {
 	                getString(data, "entity1"), 
 	                getString(data, "entity2"));
 	    }
+        context.pop();
+
+        if (!context.isEmpty()) {
+            throw new AssertionError("stack not empty");
+        }
 	}
 	
 	@SuppressWarnings("unchecked")
@@ -292,6 +307,7 @@ public class Arena {
     private Location parseLocation(Object data) {
 	    Map<String, Object> locData = (Map<String, Object>) data;
 	    String label = getString(locData, "label");
+	    context.push(label);
 	    String name = getString(locData, "name");
 	    String abbrev = getOptString(locData, "abbrev");
 	    String description = getString(locData, "description");
@@ -314,15 +330,18 @@ public class Arena {
 	    if (kind == LocationType.SHOP) {
 	        Object keeperData = locData.get("shopkeeper");
 	        if (keeperData != null) {
+	            context.push("shopkeeper");
 	            Person shopkeeper = (Person) this.parseActor(keeperData);
 	            ((Shop) location).setShopkeeper(shopkeeper);
 	            shopkeeper.setLocation(location);
+	            context.pop();
 	        }
 	    }
 
 	    List<Map<String, Object>> wallData = 
 	            (List<Map<String, Object>>) locData.get("walls");
 	    if (wallData != null) {
+	        context.push("walls");
 	        for (Map<String, Object> wall: wallData) {
 	            location.addVista(
 	                    new Wall(Direction.valueOf(
@@ -331,11 +350,13 @@ public class Arena {
 	                            getString(wall, "description"),
 	                            getOptBoolean(wall, "far", false)));
 	        }
+	        context.pop();
 	    }
 
 	    List<Map<String, Object>> vistaData = 
 	            (List<Map<String, Object>>) locData.get("vistas");
 	    if (vistaData != null) {
+	        context.push("vistas");
 	        for (Map<String, Object> vista: vistaData) {
 	            Direction[] directions = 
 	                    parseDirections(getString(vista, "direction"));
@@ -346,7 +367,9 @@ public class Arena {
 	                                getOptBoolean(vista, "far", false)));
 	            }
 	        }
+	        context.pop();
 	    }
+	    context.pop();
 	    return location;
 	}
 
@@ -415,7 +438,7 @@ public class Arena {
                             getOptFloat(propData, "max", Float.MAX_VALUE));
                     default ->
                     throw new ArenaException(
-                            "property type '" + type + "' not recognized");
+                            "property type '" + type + "' not recognized", context);
                     };
                 } else {
                     prop = parseProperty(propString);
@@ -494,7 +517,7 @@ public class Arena {
         if (type == null || name == null) {
             throw new ArenaException(
                     "expected <type> <name> in property spec '" 
-                            + propString + "'");
+                            + propString + "'", context);
         }
         String init = null;
         String eq = st.nextToken();
@@ -503,20 +526,20 @@ public class Arena {
                 if (!st.hasNext()) {
                     throw new ArenaException(
                             "expected <init> value after '=' in property spec '" 
-                                    + propString + "'");
+                                    + propString + "'", context);
                 }
                 init = st.nextToken();
                 if (st.hasNext()) {
                     throw new ArenaException(
                             "unexpected token(s) after '"
                                     + init + "' in property spec '" 
-                                    + propString + "'");
+                                    + propString + "'", context);
                 }
                 
             } else {
                 throw new ArenaException(
                         "expected '=' after <name> in property spec '" 
-                                + propString + "'");
+                                + propString + "'", context);
             }
         }
         
@@ -540,7 +563,7 @@ public class Arena {
             if (minString != null || maxString != null) {
                 throw new ArenaException(
                         "bounds not allowed in 'boolean' property spec '" 
-                                + propString + "'");
+                                + propString + "'", context);
             }
             boolean initBoolean = (init == null) ? false : 
                 parseBoolean(name, init);
@@ -550,7 +573,7 @@ public class Arena {
             if (minString != null || maxString != null) {
                 throw new ArenaException(
                         "bounds not allowed in 'string' property spec '" 
-                                + propString + "'");
+                                + propString + "'", context);
             }
             prop = new StringProperty(name, init);
             break;
@@ -574,7 +597,7 @@ public class Arena {
             break;
         default:
             throw new ArenaException(
-                    "property type '" + type + "' not recognized");
+                    "property type '" + type + "' not recognized", context);
         };
         return prop;
     }
@@ -609,7 +632,7 @@ public class Arena {
             String[] parts = coinString.trim().split("\\s+");
             if (parts.length != 3) {
                 throw new ArenaException(
-                        "coinage '" + coinString + "' not recognized");
+                        "coinage '" + coinString + "' not recognized", context);
             }
             int gold = parseInteger("gold", parts[0]);
             int silver = parseInteger("silver", parts[1]);
@@ -670,7 +693,7 @@ public class Arena {
             if (optional) {
                 return null;
             } else {
-                throw new ArenaException("missing '" + tag + "' attribute");
+                throw new ArenaException("missing '" + tag + "' attribute", context);
             }
         } else if (obj instanceof String) {
             return ((String) obj).trim();
@@ -679,7 +702,7 @@ public class Arena {
         } else {
             throw new ArenaException("expected '" + tag 
                     + "' to be a simple attribute (not a " 
-                    + obj.getClass() + ")");
+                    + obj.getClass() + ")", context);
         }
     }
 
@@ -703,7 +726,7 @@ public class Arena {
         case "N", "NO", "FALSE", "0": return false;
         default:
             throw new ArenaException(
-                    "expected a boolean for '" + tag + "'");
+                    "expected a boolean for '" + tag + "'", context);
         }
     }
     
@@ -716,7 +739,8 @@ public class Arena {
             return Integer.parseInt(value);
         } catch (NumberFormatException ex) {
             throw new ArenaException(
-                    "expected an integer for '" + tag + "'", ex);
+                    "expected an integer for '" + tag + "'", 
+                    ex, context);
         }
     }
     
@@ -739,7 +763,8 @@ public class Arena {
             return Double.parseDouble(value);
         } catch (NumberFormatException ex) {
             throw new ArenaException(
-                    "expected a double for '" + tag + "'", ex);
+                    "expected a double for '" + tag + "'", 
+                    ex, context);
         }
     }
     
@@ -761,7 +786,8 @@ public class Arena {
                 Map<String, Object> triggerData = (Map<String, Object>) obj;
                 List<Event> events = parseEvents(getString(triggerData, "events"));
                 if (events.isEmpty()) {
-                    throw new ArenaException("a trigger must include some events");
+                    throw new ArenaException(
+                            "a trigger must include some events", context);
                 }
                 List<Triggered> actions = parseActions(
                         (List<Object>) triggerData.get("actions"));
@@ -815,7 +841,7 @@ public class Arena {
                 }
                 if (flag == null) {
                     throw new ArenaException(
-                            "unknown " + kind + " flag '" + word + "'");
+                            "unknown " + kind + " flag '" + word + "'", context);
                 }
                 flags |= flag.flag();
             }
