@@ -192,9 +192,11 @@ public class Arena {
 		parseCategories(loaded, "item_categories", Category.Kind.ITEM);
 
         List<Object> genera = (List<Object>) loaded.get("genera");
+        context.push("genera");
         for (Object data: genera) {
             Map<String, Object> speciesData = (Map<String, Object>) data;
             String name = getString(speciesData, "species");
+            context.push(name);
             StatsBlock statsBlock = new StatsBlock(
                     getInteger(speciesData, "str"),
                     getInteger(speciesData, "dex"),
@@ -210,7 +212,9 @@ public class Arena {
                     getInteger(speciesData, "xp"));
             Species species = new Species(name, statsBlock);
             allSpecies.put(name, species);
+            context.pop();
         }
+        context.pop();
 
 		List<Object> locations = (List<Object>) loaded.get("locations");
         context.push("locations");
@@ -225,8 +229,8 @@ public class Arena {
 		for (Object data: exits) {
 			Map<String, Object> exitData = (Map<String, Object>) data;
 			String from = getString(exitData, "from");
-			context.push(from);
-			String to = getString(exitData, "to");
+            String to = getString(exitData, "to");
+			context.push(from + "->" + to);
             Item portal = parsePortal(exitData);
             String forwards = getString(exitData, "forwards");
             String backwards = getOptString(exitData, "backwards");
@@ -272,6 +276,8 @@ public class Arena {
 	@SuppressWarnings("unchecked")
 	private Entity parseActor(Object data) {
 	    Map<String, Object> creatureData = (Map<String, Object>) data;
+	    String label = getString(creatureData, "label");
+	    context.push(label);
         long flags = parseFlags(
                 getOptString(creatureData, "flags"), "actor", 
                 Actor.ACTOR_FLAGS);
@@ -279,9 +285,9 @@ public class Arena {
         PropertySet props = parseProperties(creatureData);
         Category base = parseBaseReference(creatureData);
         List<Skill> skills = parseSkills(creatureData);
-        Species species = this.allSpecies.get(getString(creatureData, "species"));
-        Actor actor = this.makeActor(
-                getString(creatureData, "label"), 
+        Species species = allSpecies.get(getString(creatureData, "species"));
+        Actor actor = makeActor(
+                label, 
                 getString(creatureData, "kind"), 
                 getOptString(creatureData, "location"), 
                 getString(creatureData, "name"), 
@@ -295,11 +301,12 @@ public class Arena {
                 skills);
         if (actor instanceof Person) {
             Person person = (Person) actor;
-            List<Item> items = this.parseItems(creatureData, "wears");
+            List<Item> items = parseItems(creatureData, "wears");
             person.getItemsWorn().addAll(items);
-            items = this.parseItems(creatureData, "holds");
+            items = parseItems(creatureData, "holds");
             person.getItemsInHand().addAll(items);
         }
+        context.pop();
         return actor;
 	}
 	
@@ -616,9 +623,11 @@ public class Arena {
         List<Item> items = new ArrayList<>();
         List<Object> itemsData = (List<Object>) data.get(tag);
         if (itemsData != null) {
+            context.push(tag);
             for (Object itemData: itemsData) {
                 items.add(parseItem(itemData));
             }
+            context.pop();
         }
         return items;
     }
@@ -643,6 +652,8 @@ public class Arena {
             return coins;
         }
         // Regular stuff
+        String label = getString(itemData, "label");
+        context.push(label);
         long flags = parseFlags(
                 getOptString(itemData, "flags"), "item", 
                 Item.ITEM_FLAGS);
@@ -653,19 +664,16 @@ public class Arena {
         Item item = makeItem(
                 kind, 
                 getOptString(itemData, "location"), 
-                getString(itemData, "label"), 
+                label, 
                 getString(itemData, "name"), 
                 getOptString(itemData, "abbrev"), 
                 getOptString(itemData, "description"), 
                 flags, base, triggers, props);
-        if (!ItemKind.SIMPLE.equals(kind)
-                && itemData.get("contents") != null) {
-            List<Object> contents = (List<Object>) itemData.get("contents");
-            for (Object content: contents) {
-                Item contentItem = parseItem(content);
-                ((CompositeItem) item).addItem(contentItem);
-            }
+        if (!ItemKind.SIMPLE.equals(kind)) {
+            List<Item> items = parseItems(itemData, "contents");
+            ((CompositeItem) item).addAllItems(items);
         }
+        context.pop();
         return item;
     }
 

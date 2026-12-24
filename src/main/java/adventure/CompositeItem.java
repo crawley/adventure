@@ -29,6 +29,10 @@ public class CompositeItem extends Item {
         contents.add(item);
     }
 
+    public void addAllItems(List<Item> items) {
+        contents.addAll(items);
+    }
+
     public void removeItem(Item item) {
         contents.remove(item);
     }
