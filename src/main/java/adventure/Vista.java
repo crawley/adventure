@@ -35,8 +35,4 @@ public class Vista {
         }
         return false;
     }
-    
-    public Direction mainDirection() {
-        return directions[0];
-    }
 }

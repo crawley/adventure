@@ -59,11 +59,29 @@ public class Location extends Entity {
         return type;
     }
 
-    public List<Vista> getVistas() {
+	
+    public List<Vista> getAllVistas() {
         return vistas;
+    }
+
+    public List<Vista> getVistas(Direction direction) {
+        List<Vista> res = vistas.stream()
+                .filter((v) -> v.matchesDirection(direction))
+                .toList();
+        LocationCategory template = (LocationCategory) base;
+        while (res.isEmpty() && template != null) {
+            res = template.getAllVistas().stream()
+                    .filter((v) -> v.matchesDirection(direction))
+                    .toList();
+        }
+        return res;
     }
     
     public void addVista(Vista newVista) {
+        addVista(vistas, newVista);
+    }
+    
+    public static void addVista(List<Vista> vistas, Vista newVista) {
         EnumSet<Direction> newDirections = 
                 EnumSet.copyOf(Arrays.asList(newVista.getDirections()));
         for (Vista vista: vistas) {
@@ -74,8 +92,7 @@ public class Location extends Entity {
                 if (newDirections.contains(direction)) {
                     throw new ArenaException(
                             "Duplicate " + newVista.getClass().getSimpleName()
-                            + " for direction " + direction 
-                            + " in vistas for location '" + getLabel() + "'");
+                            + " for direction " + direction);
                 }
             }
         }

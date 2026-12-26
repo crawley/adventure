@@ -105,7 +105,7 @@ public class Arena {
                 loc.addItem(item);
             } else {
                 Direction dir = Direction.valueOf(parts[1]);
-                Optional<Vista> opt = loc.getVistas().stream()
+                Optional<Vista> opt = loc.getAllVistas().stream()
                         .filter((v) -> v.matchesDirection(dir))
                         .findFirst();
                 Vista vista;
@@ -345,41 +345,51 @@ public class Arena {
 	        }
 	    }
 
-	    List<Map<String, Object>> wallData = 
-	            (List<Map<String, Object>>) locData.get("walls");
-	    if (wallData != null) {
-	        context.push("walls");
-	        for (Map<String, Object> wall: wallData) {
-	            location.addVista(
-	                    new Wall(Direction.valueOf(
-	                            getString(wall, "direction")),
-	                            getString(wall, "name"), 
-	                            getString(wall, "description"),
-	                            getOptBoolean(wall, "far", false)));
-	        }
-	        context.pop();
-	    }
+	    parseWalls(locData).forEach(w -> location.addVista(w));
+	    parseVistas(locData).forEach(w -> location.addVista(w));
 
+	    context.pop();
+	    return location;
+	}
+	
+	@SuppressWarnings("unchecked")
+    private List<Wall> parseWalls(Map<String, Object> data) {
+	    List<Map<String, Object>> wallData = 
+                (List<Map<String, Object>>) data.get("walls");
+	    context.push("walls");
+	    List<Wall> res = new ArrayList<>();
+	    if (wallData != null) {
+	        wallData.forEach(d -> res.add(new Wall(
+	                        Direction.valueOf(getString(d, "direction")),
+	                        getString(d, "name"), 
+	                        getString(d, "description"),
+	                        getOptBoolean(d, "far", false))));
+	    }
+        context.pop();
+	    return res;
+	}
+	
+	@SuppressWarnings("unchecked")
+    private List<Vista> parseVistas(Map<String, Object> data) {
 	    List<Map<String, Object>> vistaData = 
-	            (List<Map<String, Object>>) locData.get("vistas");
+	            (List<Map<String, Object>>) data.get("vistas");
+        context.push("vistas");
+	    List<Vista> res = new ArrayList<>();
 	    if (vistaData != null) {
-	        context.push("vistas");
 	        for (Map<String, Object> vista: vistaData) {
 	            Direction[] directions = 
 	                    parseDirections(getString(vista, "direction"));
 	            for (Direction direction: directions) {
-	                location.addVista(
+	                res.add(
 	                        new Vista(direction, 
 	                                getString(vista, "description"),
 	                                getOptBoolean(vista, "far", false)));
 	            }
 	        }
-	        context.pop();
 	    }
-	    context.pop();
-	    return location;
+        context.pop();
+	    return res;
 	}
-
 
     private List<Skill> parseSkills(Map<String, Object> creatureData) {
         String skillsStr = (String) getOptString(creatureData, "skills");
@@ -408,7 +418,14 @@ public class Arena {
             long flags = parseFlags(
                     getOptString(templateData, "flags"), "category", 
                     Item.ITEM_FLAGS, Actor.ACTOR_FLAGS, Location.LOCATION_FLAGS);
-            new Category(kind, label, base, flags, triggers, properties);
+            if (kind == Kind.LOCATION) {
+                LocationCategory lc = new LocationCategory(
+                        label, (LocationCategory) base, flags, triggers, properties);
+                parseWalls(templateData).forEach(w -> lc.addVista(w));
+                parseVistas(templateData).forEach(w -> lc.addVista(w));
+            } else {
+                new Category(kind, label, base, flags, triggers, properties);
+            }
         }
     }
 

@@ -27,11 +27,10 @@ public class LookAction implements Action {
 	    } else {
 	        Direction[] directions;
 	        
-	        if (args[0].equals("all")) {
+	        if (args[0].equals("around")) {
 	            directions = new Direction[] {
 	                    Direction.n, Direction.ne, Direction.e, Direction.se, 
-	                    Direction.s, Direction.sw, Direction.w, Direction.nw, 
-	                    Direction.u, Direction.d, Direction.a, Direction.b}; 
+	                    Direction.s, Direction.sw, Direction.w, Direction.nw}; 
 	        } else {
 	            try {
 	               directions = Arrays.stream(args)
@@ -49,7 +48,7 @@ public class LookAction implements Action {
 	        if (!seen) {
 	            if (!actor.canSee()) {
 	                System.out.println("It is too dark to see anything here.");
-	            } else if (args[0].equals("all")) {
+	            } else if (args[0].equals("around")) {
 	                System.out.println("There is nothing to see here.  Move along.");
 	            } else {
 	                System.out.print("There is nothing to see ");
@@ -77,9 +76,7 @@ public class LookAction implements Action {
 
     private boolean lookInDirection(Location here, Direction direction, 
             boolean hasLight) {
-        List<Vista> vistas = here.getVistas().stream()
-                .filter((w) -> w.mainDirection().equals(direction))
-                .toList();
+        List<Vista> vistas = here.getVistas(direction);
         boolean seen = false;
         Wall wall = null;
         for (Vista vista: vistas) {
@@ -111,7 +108,7 @@ public class LookAction implements Action {
         }
         return seen;
     }
-	
+    	
     private String describeDirection(Direction direction) {
         return switch(direction) {
         case a -> "Above you";

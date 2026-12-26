@@ -1,6 +1,74 @@
 ---
 start: porch
 
+location_categories:
+  - label: ew-corridor
+    walls:
+      - direction: e
+        name: east end
+        far: Y
+        description: the east end of the corridor.
+      - direction: w
+        name: west end
+        far: Y
+        description: the west end of the corridor.
+      - direction: s
+        name: south wall
+        description: the south side of the corridor
+      - direction: n
+        name: north wall
+        description: the north side of the corridor
+      - direction: a u
+        name: the ceiling
+        description: the ceiling is plaster with cobwebs in the corners
+      - direction: b d
+        name: the floor
+        description: the wooden floor is dirty
+
+  - label: ns-corridor
+    walls:
+      - direction: e
+        name: east wall
+        description: the east wall of the corridor.
+      - direction: w
+        name: west end
+        description: the west wall of the corridor.
+      - direction: s
+        name: south end
+        description: the south end of the corridor
+        far: Y
+      - direction: n
+        name: north end
+        description: the north end of the corridor
+        far: Y
+      - direction: a u
+        name: the ceiling
+        description: the ceiling is plaster with cobwebs in the corners
+      - direction: b d
+        name: the floor
+        description: the wooden floor is dirty
+        
+  - label: room
+    walls:
+      - direction: e
+        name: east wall
+        description: the east wall of the room.
+      - direction: w
+        name: west end
+        description: the west wall of the room.
+      - direction: s
+        name: south wall
+        description: the south wall of the room
+      - direction: n
+        name: north wall
+        description: the north wall of the room
+      - direction: a u
+        name: the ceiling
+        description: the ceiling is plaster with cobwebs in the corners
+      - direction: b d
+        name: the floor
+        description: the wooden floor is dirty
+        
 locations: 
   - label: road
     type: ROAD
@@ -66,9 +134,9 @@ locations:
       name: the shopkeeper
       species: commoner
       description: |
-         the shopkeeper is a skinny man with grey hair and a receding hairline.
-         He wears a grey apron with a large pocket in the front.
-         A pencil is tucked behind his ear.
+        the shopkeeper is a skinny man with grey hair and a receding hairline.
+        He wears a visor and a grey apron with a large pocket at the front.
+        A pencil is tucked behind his ear.
       wears:
         - label: moneypouch
           kind: CONTAINER
@@ -184,26 +252,22 @@ locations:
 
   - label: dining
     type: ROOM
+    base: room
     name: the dining room
     description: |
       a room with a large window.  
       In the center of the room is a dining table with 6 chairs.
     walls:
-      - direction: e
-        name: east wall
-        description: a blank wall
       - direction: w
         name: west wall
         description: a wall with a doorway
       - direction: s
         name: south wall
         description: a wall with a window
-      - direction: n
-        name: north wall
-        description: a blank wall
 
   - label: sitting
     type: ROOM
+    base: room
     name: the sitting room
     description: |
       a room with a large window and fireplace.  
@@ -218,24 +282,22 @@ locations:
       - direction: s
         name: south wall
         description: a wall with a window
-      - direction: n
-        name: north wall
-        description: a blank wall
 
   - label: corridor
     type: PASSAGEWAY
+    base: ew-corridor
     name: the downstairs corridor
     description: |
         a corridor running east-west.  
     walls:
       - direction: e
-        name: east wall
+        name: east end
         far: Y
         description: |
           the east end of the corridor.
           There is a small window in the wall.
       - direction: w
-        name: west wall
+        name: west end
         far: Y
         description: |
           the west end of the corridor.
@@ -244,78 +306,52 @@ locations:
         name: the front door
         far: Y
         description: the entrance hallway and front door
-      - direction: n
-        name: north wall
-        description: the north side of the corridor
         
   - label: corridor-e
     type: PASSAGEWAY
+    base: ew-corridor
     name: the downstairs corridor
     description: |
         the east end of a corridor running east-west.
     walls:
       - direction: e
-        name: east wall
+        name: east end
         description: |
           the east end of the corridor.
           There is a small window in the wall.
           The window is too dirty to see through.
-      - direction: w
-        name: west wall
-        description: |
-          the west end of the corridor.
-      - direction: s
-        name: south wall
-        description: the south side of the corridor
-      - direction: n
-        name: north wall
-        description: the north side of the corridor
 
   - label: corridor-w
     type: PASSAGEWAY
+    base: ew-corridor
     name: the downstairs corridor
     description: the west end of a corridor running east-west.
     walls:
-      - direction: e
-        name: east wall
-        description: |
-          the east end of the corridor.
       - direction: w
-        name: west wall
+        name: west end
         description: |
           the west end of the corridor        .
           There is a small window in the wall.
           The window is too dirty to see through.
-      - direction: s
-        name: south wall
-        description: the south side of the corridor
-      - direction: n
-        name: north wall
-        description: the north side of the corridor
         
   - label: kitchen
     type: ROOM
+    base: room
     name: the kitchen
     description: an old fashioned kitchen 
     walls:
-      - direction: s
-        name: south wall
-        description: the south wall of the kitchen
       - direction: n
         name: north wall
         description: |
-          the north wall of the kitchen.
+          the north wall of the room.
           There is a large window with a view to the outside.
           Beneath the window is a benchtop with a sink and cupboard below it. 
       - direction: e
         name: east wall
         description: |
-          the east wall of the kitchen.
+          the east wall of the room.
           The wall is dominated by an large iron stove.
-      - direction: w
-        name: west wall
-        description: the west wall of the kitchen
-        
+          
   - label: pantry
     type: ROOM
     name: the pantry
@@ -339,60 +375,26 @@ locations:
       
   - label: 1stfloorcorridor
     type: PASSAGEWAY
+    base: ew-corridor
     name: the first floor corridor
     description: a corridor running east-west.  
     walls:
-      - direction: e
-        name: east wall
-        far: Y
-        description: the east end of the corridor.
-      - direction: w
-        name: west wall
-        far: Y
-        description: the west end of the corridor.
       - direction: s
         name: stairs
         description: the staircase to the ground floor.
-      - direction: n
-        name: north wall
-        description: the north side of the corridor
         
   - label: 1stfloorcorridor-e
     type: PASSAGEWAY
+    base: ew-corridor
     name: the first floor corridor
     description: |
         the east end of a corridor running east-west.
-    walls:
-      - direction: e
-        name: east wall
-        description: the east end of the corridor.
-      - direction: w
-        name: west wall
-        description: the west end of the corridor.
-      - direction: s
-        name: south wall
-        description: the south side of the corridor
-      - direction: n
-        name: north wall
-        description: the north side of the corridor
 
   - label: 1stfloorcorridor-w
     type: PASSAGEWAY
-    name: the dofirst floor corridor
+    base: ew-corridor
+    name: the first floor corridor
     description: the west end of a corridor running east-west.
-    walls:
-      - direction: e
-        name: east wall
-        description: the east end of the corridor.
-      - direction: w
-        name: west wall
-        description: the west end of the corridor.
-      - direction: s
-        name: south wall
-        description: the south side of the corridor
-      - direction: n
-        name: north wall
-        description: the north side of the corridor
             
   - label: basementstairs
     type: STAIRS
