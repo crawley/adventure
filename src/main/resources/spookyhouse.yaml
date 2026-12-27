@@ -395,6 +395,36 @@ locations:
     base: ew-corridor
     name: the first floor corridor
     description: the west end of a corridor running east-west.
+    
+  - label: bathroom
+    type: ROOM
+    base: room
+    name: the bathroom
+    description: |
+      a room with a free-standing enamel bathtub and wash basin.
+    walls:
+      - direction: b d
+        name: the floor
+        description: the floor is covered with old linoleum.
+      
+  - label: bedroom1
+    type: ROOM
+    base: room
+    name: a bedroom
+    description: |
+      this room contains a double bed with an old mattress.
+      Against one wall is a wardrobe and chest of drawers.
+      Against a second wall is a dressing table.
+        
+  - label: bedroom2
+    type: ROOM
+    base: room
+    name: a bedroom
+    description: |
+      this room contains a childrens bunk bed.
+      There is chest of drawers against one wall.
+      In one corner is a child's dollshouse.
+      In a second corner is a broken rocking-horse.
             
   - label: basementstairs
     type: STAIRS
@@ -650,6 +680,27 @@ exits:
     backwards: e
     distance: 10
     
+  - from: 1stfloorcorridor-w
+    to: bedroom1
+    type: DOORWAY
+    forwards: s i
+    backwards: n o
+    distance: 10
+    
+  - from: 1stfloorcorridor-e
+    to: bedroom2
+    type: DOORWAY
+    forwards: s i
+    backwards: n o
+    distance: 10
+    
+  - from: 1stfloorcorridor
+    to: bathroom
+    type: DOORWAY
+    forwards: n o
+    backwards: s i
+    distance: 10
+      
   - from: hallway
     to: corridor
     type: DOORWAY

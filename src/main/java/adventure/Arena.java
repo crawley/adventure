@@ -69,11 +69,19 @@ public class Arena {
         fromLoc.addVista(exit);
 	}
 
-    private static Direction[] parseDirections(String directions) {
+    private Direction[] parseDirections(String directions) {
         Direction[] dirs = Arrays.stream(directions.split("\\s+"))
-                .map((s) -> Direction.valueOf(s))
+                .map((s) -> parseDirection(s))
                 .toArray(Direction[]::new);
         return dirs;
+    }
+    
+    private Direction parseDirection(String s) {
+        try {
+            return Direction.valueOf(s);
+        } catch (IllegalArgumentException ex) {
+            throw new ArenaException("Invalid direction '" + s + "'", context);
+        }
     }
     
     public void makeExits(ExitType type, String from, String to, Item portal,
@@ -359,13 +367,19 @@ public class Arena {
 	    context.push("walls");
 	    List<Wall> res = new ArrayList<>();
 	    if (wallData != null) {
-	        wallData.forEach(d -> res.add(new Wall(
-	                        Direction.valueOf(getString(d, "direction")),
-	                        getString(d, "name"), 
-	                        getString(d, "description"),
-	                        getOptBoolean(d, "far", false))));
+	        for (Map<String, Object> wall: wallData) {
+	            Direction[] directions = 
+	                    parseDirections(getString(wall, "direction"));
+	            for (Direction direction: directions) {
+	                res.add(new Wall(
+	                        direction,
+	                        getString(wall, "name"), 
+	                        getString(wall, "description"),
+	                        getOptBoolean(wall, "far", false)));
+	            }
+	        }
 	    }
-        context.pop();
+	    context.pop();
 	    return res;
 	}
 	
@@ -380,10 +394,9 @@ public class Arena {
 	            Direction[] directions = 
 	                    parseDirections(getString(vista, "direction"));
 	            for (Direction direction: directions) {
-	                res.add(
-	                        new Vista(direction, 
-	                                getString(vista, "description"),
-	                                getOptBoolean(vista, "far", false)));
+	                res.add(new Vista(direction, 
+	                        getString(vista, "description"),
+	                        getOptBoolean(vista, "far", false)));
 	            }
 	        }
 	    }
@@ -409,12 +422,14 @@ public class Arena {
         if (templates == null) {
             return;
         }
+        context.push(tag);
         for (Object obj: templates) {
             Map<String, Object> templateData = (Map<String, Object>) obj;
+            String label = getString(templateData, "label");
+            context.push(label);
             List<Trigger> triggers = parseTriggers(templateData);
             PropertySet properties = parseProperties(templateData);
             Category base = parseBaseReference(templateData);
-            String label = getString(templateData, "label");
             long flags = parseFlags(
                     getOptString(templateData, "flags"), "category", 
                     Item.ITEM_FLAGS, Actor.ACTOR_FLAGS, Location.LOCATION_FLAGS);
@@ -426,7 +441,9 @@ public class Arena {
             } else {
                 new Category(kind, label, base, flags, triggers, properties);
             }
+            context.pop();
         }
+        context.pop();
     }
 
     private Category parseBaseReference(Map<String, Object> templateData) {

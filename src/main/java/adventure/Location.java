@@ -73,6 +73,7 @@ public class Location extends Entity {
             res = template.getAllVistas().stream()
                     .filter((v) -> v.matchesDirection(direction))
                     .toList();
+            template = (LocationCategory) template.getBase();
         }
         return res;
     }
