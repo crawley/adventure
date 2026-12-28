@@ -3,7 +3,7 @@ package adventure;
 public class Exit extends Vista {
     
     public enum ExitType {
-        DOORWAY, ENTRANCE, PASSAGEWAY, STAIRWAY, LADDER,
+        ROOM, DOORWAY, ENTRANCE, PASSAGEWAY, STAIRWAY, LADDER,
         STEP, PATHWAY, GATEWAY, TRACKWAY, ROADWAY;
     }
 
