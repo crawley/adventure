@@ -400,4 +400,56 @@ public class Person extends Actor {
             }
         }
     }
+
+    public int go(Direction direction) {
+        Exit exit = getLocation().exit(direction);
+        if (exit != null) {
+            Item portal = exit.getPortal();
+            if (portal != null && 
+                    (portal.isClosed() || portal.isBlocked())) {
+                if (!canSee()) {
+                    System.out.println("You bump into something.");
+                } else {
+                    System.out.print(
+                            "You cannot go " + direction.getName() + ": ");
+                    if (portal.isClosed()) {
+                        System.out.println(
+                                "the " + portal.getAbbrev() + " is closed");
+                    } else {
+                        System.out.println("your way is blocked");
+                    }
+                }
+                return 1;
+            }
+            Location loc = exit.getTo();
+            if (loc.isBlocked()) {
+                System.out.println(
+                        "You cannot enter " + Grammar.definiteName(loc)
+                        + ": access to that area is blocked.");
+            } else {
+                getLocation().trigger(Event.EXITED);
+                setLocation(loc);
+                if (!canSee()) {
+                    System.out.println(
+                            "It is too dark to see where you are.");
+                } else {
+                    System.out.println(
+                            "You are " + loc.getType().getPreposition()
+                            + " " + loc.getName() + ".");
+                }
+                loc.trigger(Event.ENTERED);
+                for (Entity actor: loc.actors()) {
+                    if (actor != this ) {
+                        actor.trigger(Event.ALERTED);
+                    }
+                }
+            }
+            return 1;
+        } else if (!canSee()) {
+            System.out.println("You bump into something.");
+        } else {
+            System.out.println("You can't go " + direction.getName());
+        }
+        return 0;
+    }
 }

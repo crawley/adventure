@@ -918,6 +918,20 @@ genera:
     hp: 67
     ac: 12
     xp: 1800
+    
+  - species: raven
+    str: 2
+    dex: 14
+    con: 8
+    int: 2
+    wis: 12
+    cha: 6
+    cr: 0
+    attack: 4
+    damage: 1
+    hp: 1
+    ac: 12
+    xp: 10
  
 creatures:
   - label: cat
@@ -1016,6 +1030,22 @@ creatures:
         actions:
           - verb: SET_NAME
             arg: a dead rat
+            
+  - label: raven
+    base: creature
+    kind: MONSTER
+    name: a small raven
+    description: a little raven (corvus mellori)
+    species: raven
+    location: turret
+    triggers:
+      - events: ALERTED
+        actions:
+          - verb: SAY
+            message: Aarkk
+          - verb: MESSAGE
+            message: The raven takes off and flies to a nearby gum tree.
+          - verb: DESTROY
 
 item_categories:
   - label: portable
