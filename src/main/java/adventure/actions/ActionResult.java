@@ -72,7 +72,7 @@ public class ActionResult {
             boolean isName = Character.isUpperCase(word.charAt(0));
             String words = message == null ? "do not see" : message;
             System.out.println(
-                    "You " + words + " " + (isName ? "" : "a ") + word);
+                    "You " + words + " " + (isName ? "" : "a ") + word + ".");
             break;
         case NOT_UNIQUE:
             System.out.println("There are multiple matches for " + word);
@@ -87,20 +87,25 @@ public class ActionResult {
             System.out.println(
                     Grammar.capitalize(Grammar.definiteName(target)) 
                     + " is already " + 
-                    (message == null ? action.getAdjective() : message));
+                    (message == null ? action.getAdjective() : message)
+                    + ".");
             break;
         case NOT_APPLICABLE:
             System.out.println(
-                    Grammar.capitalize(Grammar.definiteName(target)) + 
-                    " is not something that you can " + action.getVerb());
+                    Grammar.capitalize(Grammar.definiteName(target))
+                    + " is not something that you can " 
+                    + action.getVerb() + ".");
             break;
         case NOT_POSSIBLE:
-            System.out.println("Your attempt to " + action.getVerb() + " " + 
-                    Grammar.definiteName(target) + " failed" +
-                    ((message == null) ? "" : (" because " + message)));
+            System.out.println(
+                    "Your attempt to " + action.getVerb() + 
+                    ((target != null) ? 
+                            (" " + Grammar.definiteName(target)) : "") +
+                    " failed" +
+                    ((message == null) ? "." : (" because " + message + ".")));
             break;
         case NOT_ON_SELF:
-            System.out.println("You cannot " + action.getVerb() + " yourself");
+            System.out.println("You cannot " + action.getVerb() + " yourself.");
             break;
         case CANNOT_SEE:
             System.out.println("You cannot do that in the dark.");

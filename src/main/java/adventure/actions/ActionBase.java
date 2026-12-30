@@ -98,6 +98,21 @@ public abstract class ActionBase implements Action {
     }
     
     /**
+     * Parse a zero argument command.
+     * @param args the arguments to parse
+     * @return the parsed arguments
+     * @throws ActionException
+     */
+    protected String[] parseZero(String[] args) 
+            throws ActionException {
+        if (args.length != 0) {
+            throw new ActionException("No arguments allowed for " + verb + " command.");
+        } else {
+            return args;
+        } 
+    }
+    
+    /**
      * Parse a multi-argument command.
      * @param args the arguments to parse
      * @return the parsed arguments
