@@ -144,7 +144,7 @@ public abstract class Actor extends Entity {
         if (calories == null || hunger == null) {
             return true;
         }
-        if (hunger.floatValue() == 0) {
+        if (hunger.floatValue() <= 0) {
             if (this == Arena.getArena().getPlayer()) {
                 System.out.println("You are not hungry");
             } else {
@@ -198,9 +198,9 @@ public abstract class Actor extends Entity {
                     && action.trigger()) {
                 // Can only hear things said in the location you are in.
                 // TODO ... what about hearing voices in *nearby* locations?
-                String name = definiteName(this);
                 System.out.println(
-                        capitalize(name) + " says: " + action.getMessage());
+                        capitalize(definiteName(this)) 
+                        + " says: " + action.getMessage());
             }
             break;
         default:

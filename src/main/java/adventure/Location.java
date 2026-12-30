@@ -52,7 +52,7 @@ public class Location extends Entity {
 		super(label, name, abbrev, description, flags, base, triggers, properties);
 		this.type = type;
 		this.vistas = new ArrayList<>();
-		this.items = new EntityList<>("here");
+		this.items = new EntityList<>("at-" + label);
 	}
 
 	public LocationType getType() {
