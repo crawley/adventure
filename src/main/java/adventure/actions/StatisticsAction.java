@@ -1,6 +1,7 @@
 package adventure.actions;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -20,46 +21,72 @@ public class StatisticsAction implements Action {
 	@Override
 	public int perform(Person actor, String[] args) {
 	    // TODO - Use ActionBase parse and resolve
-	    Actor target;
+	    List<Actor> targets;
 	    if (args.length == 0) {
-	        target = actor;
+	        targets = Collections.singletonList(actor);
 	    } else if (args.length == 1) {
-	        List<Actor> candidates = actor.getLocation().actors()
-	                .stream()
-	                .filter((a) -> a.getAbbrev().equals(args[0])
-	                        || a.getName().equals(args[0]))
-	                .toList();
-	        if (candidates.isEmpty()) {
-	            System.out.println("No '" + args[0] + "' here");
-	            return 0;
-	        } else if (candidates.size() > 1) {
-                System.out.println(
-                        "Actor " + args[0] + "' is ambiguous");
-                return 0;
-            } else {
-                target = candidates.get(0);
-            }
+	        if (args[0].equals("all")) {
+	            // TODO - regular players can't do this
+	            targets = Actor.allActors();
+	        } else {
+	            targets = actor.getLocation().actors()
+	                    .stream()
+	                    .filter(a -> !a.isHidden())
+	                    .filter(a -> a.getAbbrev().equals(args[0])
+	                            || a.getName().equals(args[0]))
+	                    .toList();
+	            if (targets.isEmpty()) {
+	                System.out.println("No '" + args[0] + "' here");
+	                return  0;
+	            } 
+	        }
 	    } else {
-	        System.out.println("Only one actor please");
+	        System.out.println("Only one name (or all) please");
 	        return 0;
 	    }
+	    for (Actor target: targets) {
+	        showStats(target);
+	    }
+        return 0;
+	}    
+	
+	private void showStats(Actor target) {
+	    if (target.isYou()) {
+	        System.out.println("Your stats");
+	    } else {
+	        System.out.println("Stats for '" + target.getLabel() + "'");
+	    }
 	    
-	    System.out.printf("%-8s %12d, %-8s %12d\n", 
+	    // TODO - Hide these details from regular players
+        if (target.isDestroyed()) {
+            System.out.println("  DESTROYED");
+        }
+        if (target.isDead()) {
+            System.out.println("  DEAD");
+        }
+	    if (target.isHidden()) {
+	         System.out.println("  HIDDEN");
+	    }
+	    if (target.getLocation() != null) {
+	        System.out.println("  Location: " + target.getLocation().getLabel());
+	    }
+	    
+	    System.out.printf("  %-8s %12d, %-8s %12d\n", 
 	            "HP:", target.getHitpoints(),
                 "MaxHP:", target.getMaxHitpoints());
-	    System.out.printf("%-8s %12d, %-8s %12d\n", 
+	    System.out.printf("  %-8s %12d, %-8s %12d\n", 
 	            "STR:", target.getStats().getStrength(), 
 	            "DEX:", target.getStats().getDexterity());
-	    System.out.printf("%-8s %12d, %-8s %12d\n", 
+	    System.out.printf("  %-8s %12d, %-8s %12d\n", 
 	            "CON:", target.getStats().getConstitution(),
 	            "INT:", target.getStats().getIntelligence());
-	    System.out.printf("%-8s %12d, %-8s %12d\n", 
+	    System.out.printf("  %-8s %12d, %-8s %12d\n", 
 	            "WIS:", target.getStats().getWisdom(),
 	            "CHA:", target.getStats().getCharisma());
-	    System.out.printf("%-8s %12d, %-8s %12d\n", 
+	    System.out.printf("  %-8s %12d, %-8s %12d\n", 
 	            "AC:", target.getArmorClass(),
 	            "Attack:", target.getAttackBonus());
-	    System.out.printf("%-8s %12d, %-8s %12s\n", 
+	    System.out.printf("  %-8s %12d, %-8s %12s\n", 
 	            "XP:", target.getExperiencePoints(),
                 "Damage:", target.getDamage());
         if (target instanceof Person) {
@@ -67,23 +94,18 @@ public class StatisticsAction implements Action {
             if (!skills.isEmpty()) {
                 String skillNames = skills.stream()
                         .map(s -> s.toString()).collect(Collectors.joining(", "));
-                System.out.println("Skills: " + skillNames);
+                System.out.println("  Skills: " + skillNames);
             }
         }
 	    
 	    PropertySet props = target.getProperties();
 	    Set<String> keys = props.keys();
 	    if (!keys.isEmpty()) {
-	        if (target == actor) {
-	            System.out.println("Your properties:");
-	        } else {
-	            System.out.println("The " + target.getAbbrev() 
-	            + "'s properties:");
-	        }
+	        System.out.println("  Properties");
 
 	        for (String name: keys) {
 	            Property prop = props.lookup(name);
-	            System.out.print("  " + name + " = ");
+	            System.out.print("    " + name + " = ");
 	            if (prop instanceof BooleanProperty) {
 	                System.out.println((prop.isTrue() ? "Y" : "N"));
 	            } else if (prop instanceof IntegerProperty) {
@@ -97,7 +119,6 @@ public class StatisticsAction implements Action {
 	            }
 	        }
 	    }
-	    return 0;
 	}
 
     @Override
