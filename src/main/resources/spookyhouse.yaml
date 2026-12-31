@@ -842,14 +842,19 @@ actor_categories:
           - verb: INCREMENT
             arg: hunger
             arg2: 1
-  - label: player
+
+  - label: human
     base: creature
     properties:
       - prop: string light = ""
       - prop: string weapon = ""
-        
+
+  - label: player
+    base: human
+              
 genera:
   - species: commoner
+    base: human
     description: a human being (homo sapiens)
     str: 10
     dex: 10
@@ -865,6 +870,7 @@ genera:
     xp: 10
           
   - species: cat
+    base: creature
     description: a domestic cat (felis catus).
     str: 3
     dex: 15
@@ -880,6 +886,7 @@ genera:
     xp: 10
 
   - species: rat
+    base: creature
     description: a black rat (rattus rattus)
     str: 2
     dex: 11
@@ -895,6 +902,7 @@ genera:
     xp: 10
   
   - species: dustbunny
+    base: creature
     description: a ball of dust and lint with two beady eyes (globulus pulveris)
     str: 1
     dex: 8
@@ -910,6 +918,7 @@ genera:
     xp: 2
     
   - species: unicorn
+    base: creature
     description: a unicorn (equus unicornis)
     str: 18
     dex: 14
@@ -925,6 +934,7 @@ genera:
     xp: 1800
     
   - species: raven
+    base: creature
     description: a little raven (corvus mellori)
     str: 2
     dex: 14
@@ -941,7 +951,6 @@ genera:
  
 creatures:
   - label: cat
-    base: creature
     kind: PET
     name: a cat
     description: | 
@@ -978,7 +987,6 @@ creatures:
             arg: a dead cat
             
   - label: unicorn
-    base: creature
     kind: MONSTER
     name: charlie
     species: unicorn
@@ -1007,7 +1015,6 @@ creatures:
           - verb: DESTROY
   
   - label: dustbunny
-    base: creature
     kind: MONSTER
     name: a dust bunny
     species: dustbunny
@@ -1020,7 +1027,6 @@ creatures:
           - verb: DESTROY
 
   - label: rat
-    base: creature
     kind: MONSTER
     name: a rat
     species: rat
@@ -1032,7 +1038,6 @@ creatures:
             arg: a dead rat
             
   - label: raven
-    base: creature
     kind: MONSTER
     name: a small raven
     species: raven

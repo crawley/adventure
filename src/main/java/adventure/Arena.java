@@ -60,12 +60,12 @@ public class Arena {
 		theArena = this;
 	}
 	
-    public void makeExit(ExitType type, String fromLabel, String toLabel, 
-	        Item portal, String directions, int distance, String description) {
-		Location fromLoc = parseLocationReference(fromLabel);
-		Location toLoc = parseLocationReference(toLabel);
+    public void makeExit(ExitType type, String from, String to, 
+	        Item portal, String directions, int distance, String desc) {
+		Location fromLoc = parseLocationReference(from);
+		Location toLoc = parseLocationReference(to);
         Direction[] dirs = parseDirections(directions);
-        Vista exit = new Exit(type, dirs, portal, toLoc, distance, description);
+        Vista exit = new Exit(type, dirs, portal, toLoc, distance, desc);
         fromLoc.addVista(exit);
 	}
 
@@ -80,7 +80,8 @@ public class Arena {
         try {
             return Direction.valueOf(s);
         } catch (IllegalArgumentException ex) {
-            throw new ArenaException("Invalid direction '" + s + "'", context);
+            throw new ArenaException(
+                    "Invalid direction '" + s + "'", context);
         }
     }
     
@@ -120,7 +121,8 @@ public class Arena {
                 if (opt.isPresent() && (vista = opt.get()) instanceof Wall) {
                     ((Wall) vista).getItemsOnWall().add(item);
                 } else {
-                    throw new ArenaException("no wall '" + location + "' found", context);
+                    throw new ArenaException(
+                            "no wall '" + location + "' found", context);
                 }
             }
         }
@@ -128,21 +130,23 @@ public class Arena {
 	
 	public Actor makeActor(String label, String kind, String location, 
 	        String name, String abbrev, String description, long flags, 
-	        Category base, List<Trigger> triggers, PropertySet props, 
+	        List<Trigger> triggers, PropertySet props, 
 	        Species species, List<Skill> skills) { 
-	    Location loc = location == null ? null : parseLocationReference(location);
+	    Location loc = location == null ? 
+	            null : parseLocationReference(location);
 	    Actor.Kind actorKind = Actor.Kind.valueOf(kind);
 	    Actor actor = switch (actorKind) {
 	    case NPC -> new Person(
 	            actorKind, label, name, abbrev, description, flags, loc, 
-	            base, triggers, props, species, null, skills);
+	            triggers, props, species, null, skills);
 	    case PET -> new Pet(
 	            actorKind, label, name, abbrev, description, flags, loc, 
-	            base, triggers, props, species, null);
+	            triggers, props, species, null);
 	    case MONSTER -> new Monster(
                 actorKind, label, name, abbrev, description, flags, loc, 
-                base, triggers, props, species, null);
-	    default -> throw new UnsupportedOperationException("creating a " + actorKind);
+                triggers, props, species, null);
+	    default -> throw new UnsupportedOperationException(
+	            "creating a " + actorKind);
 	    };
 	    allActors.put(label, actor);
 	    return actor;
@@ -152,7 +156,8 @@ public class Arena {
 	    String label = actor.getLabel();
 	    if (allActors.get(label) != null) {
 	        throw new ArenaException(
-	                "Actor with label '" + label + "' already exists", context);
+	                "Actor with label '" + label + "' already exists", 
+	                context);
 	    }
 	    allActors.put(label, actor);
 	}
@@ -202,8 +207,8 @@ public class Arena {
         context.push("genera");
         for (Object data: genera) {
             Map<String, Object> speciesData = (Map<String, Object>) data;
-            String name = getString(speciesData, "species");
-            context.push(name);
+            String label = getString(speciesData, "species");
+            context.push(label);
             StatsBlock statsBlock = new StatsBlock(
                     getInteger(speciesData, "str"),
                     getInteger(speciesData, "dex"),
@@ -218,8 +223,14 @@ public class Arena {
                     getInteger(speciesData, "hp"),
                     getInteger(speciesData, "xp"));
             String description = getString(speciesData, "description");
-            Species species = new Species(name, description, statsBlock);
-            allSpecies.put(name, species);
+            List<Trigger> triggers = parseTriggers(speciesData);
+            PropertySet properties = parseProperties(speciesData);
+            Category base = parseBaseReference(speciesData);
+            long flags = parseFlags(
+                    getOptString(speciesData, "flags"), "category", 
+                    Item.ITEM_FLAGS, Actor.ACTOR_FLAGS, Location.LOCATION_FLAGS);
+            Species species = new Species(label, base, description, flags, triggers, properties, statsBlock);
+            allSpecies.put(label, species);
             context.pop();
         }
         context.pop();
@@ -291,9 +302,8 @@ public class Arena {
                 Actor.ACTOR_FLAGS);
         List<Trigger> triggers = parseTriggers(creatureData);
         PropertySet props = parseProperties(creatureData);
-        Category base = parseBaseReference(creatureData);
+        Species species = parseSpeciesReference(creatureData);
         List<Skill> skills = parseSkills(creatureData);
-        Species species = allSpecies.get(getString(creatureData, "species"));
         Actor actor = makeActor(
                 label, 
                 getString(creatureData, "kind"), 
@@ -302,7 +312,6 @@ public class Arena {
                 getOptString(creatureData, "abbrev"), 
                 getOptString(creatureData, "description"),
                 flags,
-                base,
                 triggers,
                 props,
                 species,
@@ -446,10 +455,16 @@ public class Arena {
         context.pop();
     }
 
-    private Category parseBaseReference(Map<String, Object> templateData) {
-        String name = getOptString(templateData, "base");
+    private Category parseBaseReference(Map<String, Object> data) {
+        String name = getOptString(data, "base");
         Category base = (name == null) ? null : Category.lookup(name);
         return base;
+    }
+    
+    private Species parseSpeciesReference(Map<String, Object> data) {
+        String name = getOptString(data, "species");
+        Category base = (name == null) ? null : Category.lookup(name);
+        return (Species) base;
     }
 
     @SuppressWarnings("unchecked")

@@ -42,11 +42,11 @@ public class Person extends Actor {
     private final int NOS_HANDS = 2;
         
 	public Person(Kind kind, String label, String name, String abbrev,
-	        String description, long flags, Location location, Category base,
+	        String description, long flags, Location location,
 	        List<Trigger> triggers, PropertySet properties, 
 	        Species species, Stats stats, List<Skill> skills) {
 		super(kind, label, name, abbrev, description, flags, location, 
-		        base, triggers, properties, species, stats);
+		        triggers, properties, species, stats);
 		this.skills = (skills.isEmpty()) ? 
 		        EnumSet.noneOf(Skill.class) : EnumSet.copyOf(skills);
 	}

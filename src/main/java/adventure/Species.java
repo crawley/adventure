@@ -1,26 +1,23 @@
 package adventure;
 
-public class Species {
-    private final String name;
-    private final StatsBlock statsBlock;
+import java.util.List;
+
+public class Species extends Category {
     private final String description;
+    private final StatsBlock statsBlock;
     
-    public Species(String name, String description, StatsBlock statsBlock) {
-        super();
-        this.name = name;
-        this.description = description;
+    public Species(String label, Category base, String description, Long flags,
+            List<Trigger> triggers, PropertySet properties, StatsBlock statsBlock) {
+        super(Category.Kind.ACTOR, label, base, flags, triggers, properties);
         this.statsBlock = statsBlock;
+        this.description =  description;
     }
     
-    public String getName() {
-        return name;
+    public String getDescription() {
+        return description;
     }
     
     public StatsBlock getStatsBlock() {
         return statsBlock;
-    }
-
-    public String getDescription() {
-        return description;
     }
 }
