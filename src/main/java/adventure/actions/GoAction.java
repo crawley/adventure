@@ -9,7 +9,7 @@ public class GoAction extends ActionBase {
 	
 	public GoAction(Direction direction) {
         super("go " + direction.getName(), 
-                "went "  + direction.getName(), 
+                "went " + direction.getName(), 
                 "went " + direction.getName());
 		this.direction = direction;
 	}
@@ -18,8 +18,9 @@ public class GoAction extends ActionBase {
 	public int perform(Person actor, String[] args) {
 	    ActionResult res;
 	    try {
+	        parseZero(args);
 	        res = actor.go(direction);
-	    catch (ActionException ex) {
+	    } catch (ActionException ex) {
 	        res = ex.getActionResult();
 	    }
 	    return res.process(actor, null, this);
