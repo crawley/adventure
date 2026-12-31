@@ -850,6 +850,7 @@ actor_categories:
         
 genera:
   - species: commoner
+    description: a human being (homo sapiens)
     str: 10
     dex: 10
     con: 10
@@ -864,6 +865,7 @@ genera:
     xp: 10
           
   - species: cat
+    description: a domestic cat (felis catus).
     str: 3
     dex: 15
     con: 10
@@ -878,6 +880,7 @@ genera:
     xp: 10
 
   - species: rat
+    description: a black rat (rattus rattus)
     str: 2
     dex: 11
     con: 9
@@ -892,6 +895,7 @@ genera:
     xp: 10
   
   - species: dustbunny
+    description: a ball of dust and lint with two beady eyes (globulus pulveris)
     str: 1
     dex: 8
     con: 3
@@ -906,6 +910,7 @@ genera:
     xp: 2
     
   - species: unicorn
+    description: a unicorn (equus unicornis)
     str: 18
     dex: 14
     con: 15
@@ -920,6 +925,7 @@ genera:
     xp: 1800
     
   - species: raven
+    description: a little raven (corvus mellori)
     str: 2
     dex: 14
     con: 8
@@ -938,7 +944,6 @@ creatures:
     base: creature
     kind: PET
     name: a cat
-    abbrev: cat
     description: | 
         a black cat (felis catus).
         The cat looks familiar, but it isn't a familiar.
@@ -976,7 +981,6 @@ creatures:
     base: creature
     kind: MONSTER
     name: charlie
-    abbrev: unicorn
     species: unicorn
     flags: PACIFIST
     description: |
@@ -1006,8 +1010,6 @@ creatures:
     base: creature
     kind: MONSTER
     name: a dust bunny
-    abbrev: dustbunny
-    description: a ball of dust and lint with two beady eyes (globulus pulveris)
     species: dustbunny
     location: sitting
     triggers:
@@ -1021,8 +1023,6 @@ creatures:
     base: creature
     kind: MONSTER
     name: a rat
-    abbrev: rat
-    description: a black rat (rattus rattus)
     species: rat
     location: pantry
     triggers:
@@ -1035,7 +1035,6 @@ creatures:
     base: creature
     kind: MONSTER
     name: a small raven
-    description: a little raven (corvus mellori)
     species: raven
     location: turret
     triggers:

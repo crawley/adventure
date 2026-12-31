@@ -132,17 +132,16 @@ public class Arena {
 	        Species species, List<Skill> skills) { 
 	    Location loc = location == null ? null : parseLocationReference(location);
 	    Actor.Kind actorKind = Actor.Kind.valueOf(kind);
-	    Stats stats = species.getStatsBlock().toStats(); 
 	    Actor actor = switch (actorKind) {
-	    case PLAYER, NPC -> new Person(
+	    case NPC -> new Person(
 	            actorKind, label, name, abbrev, description, flags, loc, 
-	            base, triggers, props, stats, skills);
+	            base, triggers, props, species, null, skills);
 	    case PET -> new Pet(
 	            actorKind, label, name, abbrev, description, flags, loc, 
-	            base, triggers, props, stats);
+	            base, triggers, props, species, null);
 	    case MONSTER -> new Monster(
                 actorKind, label, name, abbrev, description, flags, loc, 
-                base, triggers, props, stats);
+                base, triggers, props, species, null);
 	    default -> throw new UnsupportedOperationException("creating a " + actorKind);
 	    };
 	    allActors.put(label, actor);
@@ -218,7 +217,8 @@ public class Arena {
                     getInteger(speciesData, "ac"),
                     getInteger(speciesData, "hp"),
                     getInteger(speciesData, "xp"));
-            Species species = new Species(name, statsBlock);
+            String description = getString(speciesData, "description");
+            Species species = new Species(name, description, statsBlock);
             allSpecies.put(name, species);
             context.pop();
         }

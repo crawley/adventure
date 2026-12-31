@@ -22,6 +22,7 @@ public abstract class Actor extends Entity {
     private Location location;
     private boolean aggressive;
     private boolean flees;
+    private final Species species;
     private final Stats stats;
     
     public static final long PACIFIST = 0x1L;
@@ -40,11 +41,12 @@ public abstract class Actor extends Entity {
 	public Actor(Kind kind, String label, String name, String abbrev,
 	        String description, long flags, Location location, Category base,
 	        List<Trigger> triggers, PropertySet properties,
-	        Stats stats) {
+	        Species species, Stats stats) {
 		super(label, name, abbrev, description, flags, base, triggers, properties);
 		this.location = location;
 		this.kind = kind;
-		this.stats = stats;
+		this.species = species;
+		this.stats = (stats == null) ? species.getStatsBlock().toStats() : stats;
 		flees = (getFlags() & (PACIFIST | TIMID)) != 0;
         aggressive = (getFlags() & (CANTANKEROUS)) != 0;
 	}
@@ -52,7 +54,7 @@ public abstract class Actor extends Entity {
 	public Kind getKind() {
         return kind;
     }
-
+	
     public Location getLocation() {
 		return location;
 	}
@@ -60,8 +62,18 @@ public abstract class Actor extends Entity {
 	public void setLocation(Location location) {
 		this.location = location;
 	}
-	
-	public Stats getStats() {
+
+	@Override
+    public String getDescription() {
+        String desc = super.getDescription();
+        return (desc == null) ? species.getDescription() : desc;
+    }
+
+    public Species getSpecies() {
+        return species;
+    }
+
+    public Stats getStats() {
 	    return stats;
 	}
 	

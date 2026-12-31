@@ -135,7 +135,7 @@ public class Player extends Person {
         super(Actor.Kind.PLAYER, "player", "you", 
                 "player", "the player (you)", 0L, location, 
                 Category.lookup("player"), null, null, 
-                Arena.getArena().lookupSpecies("commoner").getStatsBlock().toStats(),
+                Arena.getArena().lookupSpecies("commoner"), null,
                 Collections.emptyList());
         race = null;
         klass = null;
@@ -146,7 +146,7 @@ public class Player extends Person {
             List<Skill> skills) {
         super(Actor.Kind.PLAYER, "player", "you", 
                 "player", name + " (you)", 0L, location, 
-                Category.lookup("player"), null, null, 
+                Category.lookup("player"), null, null, null,
                 statsBlock.toStats(), skills);
         this.race = race;
         this.klass = klass;
