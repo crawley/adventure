@@ -66,4 +66,8 @@ public class Exit extends Vista {
     public int getDistance() {
         return distance;
     }
+
+    public boolean isHidden() {
+        return portal != null && portal.isHidden();
+    }
 }

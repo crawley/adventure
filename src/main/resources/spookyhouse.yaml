@@ -501,7 +501,38 @@ locations:
       - direction: n
         name: north wall
         description: the north wall of the basement.
-    
+        
+  - label: briarpatch2
+    type: AREA1
+    name: a briar patch
+    description: |
+      a tangled mass of briars to north side of the house.
+      You will need a machette to clear it.  It looks like
+      there is a low stone wall in the middle of the briars.
+    triggers: 
+      - events: CLEARED
+        actions:
+          - verb: MESSAGE
+            message: Swinging your machette, you clear away through the briars.
+          - verb: SET_DESCRIPTION
+            arg: |
+              in the middle of the cleared area is a circular stone platform,
+    properties:
+      - prop: boolean blocked = Y
+      
+  - label: platform
+    type: PLATFORM
+    name: a stone platform
+    description: |
+      a low circular stone platform covered with corrugated iron sheets
+      
+  - label: shaftbottom
+    type: ROOM
+    name: the bottom of a shaft
+    description: |
+      the bottom of a stone-lined shaft with a fixed iron ladder.
+      You can see daylight above.
+
 exits:    
   - from: road
     to: outskirts
@@ -634,7 +665,52 @@ exits:
               arg: a path through the briars on the north side of the house.
       properties:
         - prop: boolean blocked = Y
-      
+        
+  - from: briarpatch
+    to: briarpatch2
+    type: PATHWAY
+    forwards: n
+    backwards: s
+    distance: 25
+    portal:
+      label: briarpath2
+      name: a path behind the house
+      description: |
+        a path leading north that is blocked with briars.
+        You will need a machette to clear your way.
+      abbrev: briars
+      triggers: 
+        - events: CLEARED
+          actions:
+            - verb: MESSAGE
+              message: Swinging your machette, you clear a way through the briars.
+            - verb: SET_DESCRIPTION
+              arg: a north-south path through the briars on the north side of the house.
+      properties:
+        - prop: boolean blocked = Y
+        
+  - from: briarpatch2
+    to: platform
+    type: STEP
+    forwards: n
+    backwards: s
+    distance: 5
+    
+  - from: platform
+    to: shaftbottom
+    type: LADDER
+    forwards: d i
+    backwards: u o
+    distance: 12
+    portal:
+      label: cover
+      name: rusty iron sheets
+      abbrev: iron
+      description: |
+        some iron sheets laid ontop of the platform
+      properties:
+        - prop: boolean hidden = Y
+              
   - from: housecorner-nw
     to: briarpatch
     type: PATHWAY
@@ -642,7 +718,7 @@ exits:
     backwards: w
     distance: 25
     portal:
-      label: briarpath2
+      label: briarpath3
       name: a path behind the house
       description: |
         a path next to house that is blocked with briars.
@@ -1547,7 +1623,27 @@ items:
       The bus has a flat front tyre, and the doors are closed.
       The sign above the front windscreen says:
         51 - Nairne to Trouble
-      
+
+        
+  - label: ironsheets
+    name: some iron sheets
+    abbrev: iron
+    description: some loose sheets of rusty corrugated iron
+    flags: MOVEABLE
+    location: platform
+    triggers:
+      - events: MOVED
+        actions:
+        - verb: SET_PROPERTY
+          arg: hidden
+          arg2: N
+          target: cover
+        - verb: MESSAGE
+          onetime: Y
+          message: |
+            You moved the corrugated iron aside to reveal a stone-lined shaft.
+            A iron ladder fixed to the top of the shaft leads downwards into the dark.
+            
 associations:
   - relation: HAS_KEY
     entity1: frontdoor
