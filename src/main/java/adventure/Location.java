@@ -171,6 +171,8 @@ public class Location extends Entity {
 
     @Override
     protected boolean doTrigger(Triggered action, Entity other) {
+        // If we want special location-only trigger verbs, 
+        // implement them here; see Item code for example.
         return super.doTrigger(action, other);
     }
 
