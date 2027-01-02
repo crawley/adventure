@@ -81,17 +81,6 @@ public class Item extends Entity {
         return (getFlags() & READABLE) != 0;
     }
     
-    public boolean isHidden() {
-        return properties.isTrue("hidden");
-    }
-    
-    public void setHidden(boolean hidden) {
-        Property prop = properties.lookup("hidden");
-        if (prop != null) {
-            ((BooleanProperty) prop).setValue(hidden);
-        }
-    }
-    
     public boolean isBlocked() {
         return properties.isTrue("blocked");
     }
@@ -284,43 +273,37 @@ public class Item extends Entity {
     
     protected boolean doTrigger(Triggered action, Entity other) {
         Verb verb = action.getVerb();
-        Item item = lookupItem(action.getTarget());
-        if (item == null) {
-            item = this;
+        Item target = lookupItem(action.getTarget());
+        if (target == null) {
+            target = this;
         }
         switch (verb) {
-        case HIDE:
-            item.setHidden(true);
-            break;
-        case REVEAL:
-            item.setHidden(false);
-            break;
         case LOCK:
-            if (item.isLockable()) {
-                item.setLocked(true);
+            if (target.isLockable()) {
+                target.setLocked(true);
             }
             break;
         case UNLOCK:
-            if (item.isLockable()) {
-                item.setLocked(false);
+            if (target.isLockable()) {
+                target.setLocked(false);
             }
             break;
         case OPEN:
-            if (item.isOpenable()) {
-                item.setOpen(true);
+            if (target.isOpenable()) {
+                target.setOpen(true);
             }
             break;
         case CLOSE:
-            if (item.isOpenable()) {
-                item.setOpen(false);
+            if (target.isOpenable()) {
+                target.setOpen(false);
             }
             break;
         case DROP:
             for (Actor actor: Arena.getArena().getAllActors()) {
                 if (actor instanceof Person) {
                     Person human = (Person) actor;
-                    if (human.getItemsInHand().contains(item)) {
-                        human.dropItem(item);
+                    if (human.getItemsInHand().contains(target)) {
+                        human.dropItem(target);
                         break;
                     }
                 }
@@ -329,13 +312,13 @@ public class Item extends Entity {
         case SET_FLAG:
             Long flag = ITEM_FLAGS.get(action.getArg()).flag();
             if (flag != null) {
-                item.setFlag(flag.longValue(), true);
+                target.setFlag(flag.longValue(), true);
             }
             break;
         case CLEAR_FLAG:
             flag = ITEM_FLAGS.get(action.getArg()).flag();
             if (flag != null) {
-                item.setFlag(flag.longValue(), false);
+                target.setFlag(flag.longValue(), false);
             }
             break;
         default:

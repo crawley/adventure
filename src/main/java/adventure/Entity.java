@@ -168,7 +168,14 @@ public abstract class Entity {
     }
     
     public boolean isHidden() {
-        return false;
+        return properties.isTrue("hidden");
+    }
+    
+    public void setHidden(boolean hidden) {
+        Property prop = properties.lookup("hidden");
+        if (prop != null) {
+            ((BooleanProperty) prop).setValue(hidden);
+        }
     }
     
     public boolean isDestroyed() {
@@ -280,37 +287,41 @@ public abstract class Entity {
     
     protected boolean doTrigger(Triggered action, Entity other) {
         Verb verb = action.getVerb();
+        Entity target = lookupEntity(action.getTarget());
+        if (target == null) {
+            target = this;
+        }
         switch (verb) {
         case INCREMENT:
             Number number = getNumericArg2(action);
-            getNumberProperty(action.getArg()).increment(number);
+            target.getNumberProperty(action.getArg()).increment(number);
             break;
         case DECREMENT:
             number = getNumericArg2(action);
-            getNumberProperty(action.getArg()).decrement(number);
+            target.getNumberProperty(action.getArg()).decrement(number);
             break;
         case SET_PROPERTY:
-            Property prop = getProperty(action.getArg());
+            Property prop = target.getProperty(action.getArg());
             doSetProperty(action, prop);
             break;
         case TEST_MIN:
-            return getNumberProperty(action.getArg()).testMin();
+            return target.getNumberProperty(action.getArg()).testMin();
         case TEST_MAX:
-            return getNumberProperty(action.getArg()).testMax();
+            return target.getNumberProperty(action.getArg()).testMax();
         case TEST_RELATED:
             return Arena.getArena().getAssociations()
-                    .isRelated(action.getArg(), this, other);
+                    .isRelated(action.getArg(), target, other);
         case TEST_UNRELATED:
             return !(Arena.getArena().getAssociations()
-                    .isRelated(action.getArg(), this, other));
+                    .isRelated(action.getArg(), target, other));
         case SET_DESCRIPTION:
-            this.description = action.getArg();
+            target.description = action.getArg();
             break;
         case SET_NAME:
-            this.name = action.getArg();
+            target.name = action.getArg();
             break;
         case SET_ABBREV:
-            this.abbrev = action.getArg();
+            target.abbrev = action.getArg();
             break;
         case SET_OTHER_DESCRIPTION:
             if (other != null) {
@@ -336,8 +347,14 @@ public abstract class Entity {
                 System.out.println(action.getMessage());
             }
             break;
+        case HIDE:
+            target.setHidden(true);
+            break;
+        case REVEAL:
+            target.setHidden(false);
+            break;
         case DESTROY:
-            this.destroy();
+            target.destroy();
             break;
         default:
             throw new TriggerException(

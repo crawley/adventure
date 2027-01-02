@@ -193,6 +193,7 @@ public abstract class Actor extends Entity {
     
     @Override
     protected boolean doTrigger(Triggered action, Entity other) {
+        // TODO - is there a use-case for `target` handling logic here?
         switch (action.getVerb()) {
         case THINK:
             if (this.isYou() && action.trigger()) {
