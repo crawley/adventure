@@ -700,16 +700,32 @@ exits:
     to: shaftbottom
     type: LADDER
     forwards: d i
-    backwards: u o
     distance: 12
     portal:
       label: cover
-      name: rusty iron sheets
-      abbrev: iron
+      name: an iron ladder
+      abbrev: ladder
       description: |
-        some iron sheets laid ontop of the platform
+        a fixed iron ladder descending into the darkness below
       properties:
         - prop: boolean hidden = Y
+        
+  - from: shaftbottom
+    to: platform
+    type: LADDER
+    forwards: u o
+    distance: 12
+    portal:   
+      label: ironladder
+      name: an iron ladder
+      abbrev: ladder
+      description: |
+        an ascending iron ladder.
+        The top of the ladder is blocked from above with old roofing iron sheets.
+        The iron sheets too heavy to move from below.
+        You see daylight shining through some nail holes.
+      properties:
+        - prop: boolean blocked = Y
               
   - from: housecorner-nw
     to: briarpatch
@@ -1638,11 +1654,18 @@ items:
           arg: hidden
           arg2: N
           target: cover
+        - verb: SET_PROPERTY
+          arg: blocked
+          arg2: N
+          target: ironladder
         - verb: MESSAGE
           onetime: Y
           message: |
             You moved the corrugated iron aside to reveal a stone-lined shaft.
             A iron ladder fixed to the top of the shaft leads downwards into the dark.
+        - verb: SET_DESCRIPTION
+          target: ironladder
+          arg: an iron ladder ascending towards the daylight
             
 associations:
   - relation: HAS_KEY
