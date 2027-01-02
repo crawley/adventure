@@ -2,7 +2,17 @@
 start: porch
 
 location_categories:
+  - label: indoors
+    walls:
+      - direction: a u
+        name: the ceiling
+        description: the ceiling is plaster with cobwebs in the corners
+      - direction: b d
+        name: the floor
+        description: the wooden floor is dirty
+ 
   - label: ew-corridor
+    base: indoors
     walls:
       - direction: e
         name: east end
@@ -18,14 +28,9 @@ location_categories:
       - direction: n
         name: north wall
         description: the north side of the corridor
-      - direction: a u
-        name: the ceiling
-        description: the ceiling is plaster with cobwebs in the corners
-      - direction: b d
-        name: the floor
-        description: the wooden floor is dirty
 
   - label: ns-corridor
+    base: indoors
     walls:
       - direction: e
         name: east wall
@@ -41,14 +46,9 @@ location_categories:
         name: north end
         description: the north end of the corridor
         far: Y
-      - direction: a u
-        name: the ceiling
-        description: the ceiling is plaster with cobwebs in the corners
-      - direction: b d
-        name: the floor
-        description: the wooden floor is dirty
         
   - label: room
+    base: indoors
     walls:
       - direction: e
         name: east wall
@@ -62,15 +62,23 @@ location_categories:
       - direction: n
         name: north wall
         description: the north wall of the room
-      - direction: a u
-        name: the ceiling
-        description: the ceiling is plaster with cobwebs in the corners
-      - direction: b d
-        name: the floor
-        description: the wooden floor is dirty
+        
+  - label: outdoors
+    vistas:
+      - direction: u a
+        description: the sky
+      - direction: d b
+        description: the ground beneath your feet
+        
+  - label: roadway
+    base: outdoors
+    vistas:
+      - direction: d b
+        description: the gravel surface of the road
         
 locations: 
   - label: road
+    base: roadway
     type: ROAD
     name: a road
     description: a dusty road
@@ -92,6 +100,7 @@ locations:
           the road runs off into the distance.
           
   - label: outskirts
+    base: roadway
     type: ROAD
     name: the town outskirts
     description: | 
@@ -101,6 +110,7 @@ locations:
          Established 1849.  Population 49.
           
   - label: crossroads
+    base: roadway
     type: ROAD
     name: the town crossroads
     description: |
@@ -112,6 +122,7 @@ locations:
         W - Mine workings - 2 miles  
     
   - label: shopfront
+    base: outdoors
     type: FRONT
     name: the general store
     description: |
@@ -151,6 +162,7 @@ locations:
             message: A bell rings as you open the shop door
             
   - label: pub
+    base: outdoors
     type: FRONT
     name: the hotel
     description: |
@@ -158,10 +170,14 @@ locations:
       Two doors are labelled "Public Bar" and "Ladies Bar".
 
   - label: path
+    base: outdoors
     type: PATH
     name: the front path
     description: the front path of the Spooky House.
     vistas:
+      - direction: d b
+        description: | 
+          rough paving stones.
       - direction: e
         description: | 
           a patch of long grass.
@@ -188,26 +204,31 @@ locations:
     description: the front porch of the Spooky House
     
   - label: housecorner-se
+    base: outdoors
     type: PATH
     name: the southeast corner
     description: the southeast corner of the Spooky House
       
   - label: housecorner-sw
+    base: outdoors
     type: PATH
     name: the southwest corner
     description: the southest corner of the Spooky House
      
   - label: housecorner-nw
+    base: outdoors
     type: PATH
     name: the northwest corner
     description: the northwest corner of the Spooky House
           
   - label: housecorner-ne
+    base: outdoors
     type: PATH
     name: the northeast corner
     description: the northeast corner of the Spooky House
     
   - label: briarpatch
+    base: outdoors
     type: AREA1
     name: a briar patch
     description: |
@@ -226,6 +247,7 @@ locations:
       - prop: boolean blocked = Y
         
   - label: gardenshed
+    base: outdoors
     type: FRONT
     name: a shed
     description: |
@@ -240,6 +262,7 @@ locations:
       Tools are hanging on the walls.
 
   - label: hallway
+    base: indoors
     type: PASSAGEWAY
     name: the hallway
     description: |
@@ -408,7 +431,7 @@ locations:
     base: room
     name: the bathroom
     description: |
-      a room with a free-standing enamel bathtub and wash basin.
+      a room with a chipped enamel bathtub and wash basin.
     walls:
       - direction: b d
         name: the floor
